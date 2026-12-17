@@ -1,5 +1,6 @@
+import { imgProps } from "@/lib/img";
 import { useRef } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { m as motion, useScroll, useTransform } from "framer-motion";
 import { STATEMENT_BREAK } from "@/data/site";
 import { usePrefersReducedMotion } from "@/hooks/use-reduced-motion";
 
@@ -22,7 +23,7 @@ export function StatementBreak() {
       className="relative grid h-[clamp(360px,78vh,860px)] place-items-center overflow-hidden text-center"
     >
       <motion.img
-        src={STATEMENT_BREAK.imageUrl}
+        {...imgProps(STATEMENT_BREAK.imageUrl, "100vw")}
         alt=""
         loading="lazy"
         style={reducedMotion ? undefined : { y: imgY }}

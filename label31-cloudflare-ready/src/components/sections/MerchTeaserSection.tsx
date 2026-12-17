@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { MagneticWrapper } from "@/components/common/MagneticLink";
 import { Button } from "@/components/ui/button";
 import { MERCH_TEASER } from "@/data/site";

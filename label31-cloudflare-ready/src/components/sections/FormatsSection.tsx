@@ -1,5 +1,6 @@
+import { imgProps } from "@/lib/img";
 import { useEffect, useRef, useState } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { m as motion, useScroll, useTransform } from "framer-motion";
 import { MagneticWrapper } from "@/components/common/MagneticLink";
 import { SectionHeader } from "@/components/common/SectionHeader";
 import { Button } from "@/components/ui/button";
@@ -69,7 +70,7 @@ function FormatCard({
             ref={videoRef}
             src={format.mediaUrl}
             poster={format.posterUrl}
-            preload="metadata"
+            preload="none"
             playsInline
             loop
             muted
@@ -77,7 +78,7 @@ function FormatCard({
           />
         ) : (
           <img
-            src={format.mediaUrl}
+            {...imgProps(format.mediaUrl, "(min-width: 1024px) 480px, 330px")}
             alt={format.alt}
             loading="lazy"
             className="h-full w-full object-cover grayscale transition-all duration-700 ease-expo group-hover:scale-105 group-hover:grayscale-0"

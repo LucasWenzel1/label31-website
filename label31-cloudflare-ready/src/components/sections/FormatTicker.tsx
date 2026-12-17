@@ -1,4 +1,4 @@
-import { motion, useScroll, useSpring, useTransform, useVelocity } from "framer-motion";
+import { m as motion, useScroll, useSpring, useTransform, useVelocity } from "framer-motion";
 import { TICKER_ITEMS } from "@/data/site";
 import { usePrefersReducedMotion } from "@/hooks/use-reduced-motion";
 import { cn } from "@/lib/utils";

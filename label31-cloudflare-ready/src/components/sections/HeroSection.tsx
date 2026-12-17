@@ -1,4 +1,5 @@
-import { motion } from "framer-motion";
+import { useEffect, useRef } from "react";
+import { m as motion } from "framer-motion";
 import logoChromeMark from "@/assets/logo-chrome-mark.webp";
 import { BrandWordmark } from "@/components/brand/BrandLogo";
 import { MagneticWrapper } from "@/components/common/MagneticLink";
@@ -9,6 +10,27 @@ import { cn } from "@/lib/utils";
 
 export function HeroSection() {
   const reducedMotion = usePrefersReducedMotion();
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const saveData =
+    typeof navigator !== "undefined" &&
+    (navigator as Navigator & { connection?: { saveData?: boolean } })
+      .connection?.saveData === true;
+  const allowVideo = !reducedMotion && !saveData;
+
+  // Video nur abspielen, solange der Hero sichtbar ist (spart Akku und CPU)
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !allowVideo) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) video.play().catch(() => {});
+        else video.pause();
+      },
+      { threshold: 0.1 }
+    );
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, [allowVideo]);
 
   return (
     <section
@@ -19,13 +41,14 @@ export function HeroSection() {
       {/* Background aftermovie video */}
       <div className="absolute inset-0 z-0">
         <video
+          ref={videoRef}
           className="h-full w-full scale-[1.06] object-cover"
           poster={HERO_DATA.posterUrl}
-          preload="metadata"
+          preload={allowVideo ? "metadata" : "none"}
           playsInline
           loop
           muted
-          autoPlay={!reducedMotion}
+          autoPlay={allowVideo}
           aria-hidden="true"
         >
           <source src={HERO_DATA.videoUrl} type="video/mp4" />

@@ -1,5 +1,6 @@
+import { imgProps } from "@/lib/img";
 import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m as motion } from "framer-motion";
 import { SectionHeader } from "@/components/common/SectionHeader";
 import { Button } from "@/components/ui/button";
 import { ARTISTS, type ArtistItem } from "@/data/artists";
@@ -141,7 +142,7 @@ function ArtistRow({
               {artist.imageUrl && (
                 <div className="aspect-[4/3] overflow-hidden bg-ink-elevated md:aspect-auto md:max-w-[340px]">
                   <img
-                    src={artist.imageUrl}
+                    {...imgProps(artist.imageUrl, "(min-width: 768px) 340px, 100vw")}
                     alt={artist.name}
                     loading="lazy"
                     className="h-full w-full object-cover object-[50%_30%]"

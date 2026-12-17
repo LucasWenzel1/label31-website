@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m as motion } from "framer-motion";
 import { BrandEmblem, BrandWordmark } from "@/components/brand/BrandLogo";
 import { Button } from "@/components/ui/button";
 import { NAV_ITEMS } from "@/data/site";

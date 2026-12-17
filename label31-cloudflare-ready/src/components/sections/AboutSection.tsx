@@ -1,5 +1,6 @@
+import { imgProps } from "@/lib/img";
 import { Fragment, useEffect, useRef, useState } from "react";
-import { motion, useInView, useScroll, useTransform, type MotionValue } from "framer-motion";
+import { m as motion, useInView, useScroll, useTransform, type MotionValue } from "framer-motion";
 import { SectionHeader } from "@/components/common/SectionHeader";
 import { MANIFEST_DATA } from "@/data/site";
 import { usePrefersReducedMotion } from "@/hooks/use-reduced-motion";
@@ -124,9 +125,9 @@ export function AboutSection() {
                   )}
                 >
                   <img
-                    src={slide.imageUrl}
+                    {...imgProps(slide.imageUrl, "(min-width: 1024px) 50vw, 100vw")}
                     alt={slide.alt}
-                    loading={index === 0 ? "eager" : "lazy"}
+                    loading="lazy"
                     className="h-full w-full object-cover"
                   />
                   <div className="absolute bottom-3.5 left-4 hidden bg-ink/75 px-2.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-bone md:block">

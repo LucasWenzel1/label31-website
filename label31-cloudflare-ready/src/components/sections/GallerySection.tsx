@@ -1,7 +1,17 @@
+import { getImageMeta, imgProps } from "@/lib/img";
 import { useRef } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { m as motion, useScroll, useTransform } from "framer-motion";
 import { GALLERY_ROW_BOTTOM, GALLERY_ROW_TOP, type GalleryPhoto } from "@/data/gallery";
 import { usePrefersReducedMotion } from "@/hooks/use-reduced-motion";
+
+/** Anzeigebreite = Zeilenhöhe × Seitenverhältnis (Höhen: 136 / 220 / bis 360 px) */
+function stripSizes(src: string): string {
+  const meta = getImageMeta(src);
+  if (!meta) return "300px";
+  const ratio = meta.w / meta.h;
+  const px = (height: number) => `${Math.round(height * ratio)}px`;
+  return `(min-width: 768px) ${px(360)}, (min-width: 640px) ${px(220)}, ${px(136)}`;
+}
 
 function StripRow({
   photos,
@@ -21,7 +31,7 @@ function StripRow({
           className="group relative m-0 h-[136px] shrink-0 overflow-hidden bg-ink-elevated sm:h-[220px] md:h-[clamp(220px,28vw,360px)]"
         >
           <img
-            src={photo.imageUrl}
+            {...imgProps(photo.imageUrl, stripSizes(photo.imageUrl))}
             alt={photo.alt}
             loading="lazy"
             className="h-full w-auto object-cover transition-transform duration-700 ease-expo group-hover:scale-105"

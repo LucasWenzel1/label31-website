@@ -31,7 +31,7 @@ export const FORMATS: FormatItem[] = [
     accentColor: "var(--accent-face2face)",
     mediaType: "video",
     mediaUrl: "/media/format-face2face.mp4",
-    posterUrl: "/images/formats/face2face-poster.jpg",
+    posterUrl: "/images/formats/face2face-poster.webp",
     alt: "Face 2 Face 360-Grad DJ-Booth",
   },
   {

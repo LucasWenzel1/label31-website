@@ -1,6 +1,7 @@
-import { motion, useScroll, useTransform } from "framer-motion";
+import { m as motion, useScroll, useTransform } from "framer-motion";
 import { BrandEmblem } from "@/components/brand/BrandLogo";
 import { useActiveSection } from "@/hooks/use-active-section";
+import { useFinePointer } from "@/hooks/use-fine-pointer";
 import { usePrefersReducedMotion } from "@/hooks/use-reduced-motion";
 import { cn } from "@/lib/utils";
 
@@ -8,6 +9,7 @@ export function ScrollChrome() {
   const { scrollYProgress, scrollY } = useScroll();
   const { hideCornerMark } = useActiveSection();
   const reducedMotion = usePrefersReducedMotion();
+  const finePointer = useFinePointer();
   const emblemRotation = useTransform(scrollY, (value) => value * 0.35);
 
   return (
@@ -22,8 +24,9 @@ export function ScrollChrome() {
       <div
         aria-hidden="true"
         className={cn(
-          "l31-grain pointer-events-none fixed -inset-1/2 z-30 h-[200%] w-[200%] opacity-[0.07]",
-          !reducedMotion && "animate-grain"
+          "l31-grain pointer-events-none fixed z-30 opacity-[0.07]",
+          finePointer ? "-inset-1/2 h-[200%] w-[200%]" : "inset-0 h-full w-full",
+          finePointer && !reducedMotion && "animate-grain"
         )}
       />
 

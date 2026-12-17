@@ -32,7 +32,7 @@ export const HERO_DATA = {
   ctaLabel: "Nächste Dates",
   ctaHref: "#dates",
   videoUrl: "/media/hero-aftermovie.mp4",
-  posterUrl: "/media/hero-poster.jpg",
+  posterUrl: "/media/hero-poster.webp",
 } as const;
 
 export const TICKER_ITEMS: string[] = [

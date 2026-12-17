@@ -1,5 +1,6 @@
+import { imgProps } from "@/lib/img";
 import { useMemo, useState } from "react";
-import { motion, useMotionValue, useSpring } from "framer-motion";
+import { m as motion, useMotionValue, useSpring } from "framer-motion";
 import { MagneticWrapper } from "@/components/common/MagneticLink";
 import { SectionHeader } from "@/components/common/SectionHeader";
 import { Button } from "@/components/ui/button";
@@ -87,7 +88,7 @@ export function EventsSection() {
                     {isNext && (
                       <div className="aspect-[16/10] w-full overflow-hidden md:hidden">
                         <img
-                          src={ev.image_url}
+                          {...imgProps(ev.image_url, "100vw")}
                           alt={ev.title}
                           loading="lazy"
                           className="h-full w-full object-cover"
@@ -194,7 +195,7 @@ export function EventsSection() {
           className="pointer-events-none fixed z-30 aspect-square w-[min(26vw,320px)] -translate-x-1/2 -translate-y-1/2 overflow-hidden border border-line bg-ink-elevated shadow-2xl"
         >
           <img
-            src={hoveredEvent.image_url}
+            {...imgProps(hoveredEvent.image_url, "320px")}
             alt=""
             className="h-full w-full object-cover"
           />

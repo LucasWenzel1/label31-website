@@ -1,22 +1,38 @@
-import { useEffect, useState } from "react";
-import { MotionConfig } from "framer-motion";
+import { Suspense, lazy, useEffect, useState } from "react";
+import { LazyMotion, MotionConfig, domAnimation } from "framer-motion";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
-import { CookieBanner } from "@/components/consent/CookieBanner";
 import {
   applyConsent,
   readStoredConsent,
   writeStoredConsent,
   type ConsentState,
 } from "@/lib/consent";
-import { DatenschutzPage } from "@/pages/DatenschutzPage";
 import { HomePage } from "@/pages/HomePage";
-import { ImpressumPage } from "@/pages/ImpressumPage";
+
+const CookieBanner = lazy(() =>
+  import("@/components/consent/CookieBanner").then((m) => ({
+    default: m.CookieBanner,
+  }))
+);
+const ImpressumPage = lazy(() =>
+  import("@/pages/ImpressumPage").then((m) => ({ default: m.ImpressumPage }))
+);
+const DatenschutzPage = lazy(() =>
+  import("@/pages/DatenschutzPage").then((m) => ({
+    default: m.DatenschutzPage,
+  }))
+);
 
 export function App() {
   const [consent, setConsent] = useState<ConsentState | null>(() =>
     readStoredConsent()
   );
   const [bannerOpen, setBannerOpen] = useState(false);
+  const [bannerMounted, setBannerMounted] = useState(false);
+
+  useEffect(() => {
+    if (bannerOpen) setBannerMounted(true);
+  }, [bannerOpen]);
 
   useEffect(() => {
     const stored = readStoredConsent();
@@ -40,8 +56,10 @@ export function App() {
   };
 
   return (
+    <LazyMotion features={domAnimation}>
     <MotionConfig reducedMotion="user">
       <BrowserRouter>
+        <Suspense fallback={null}>
         <Routes>
           <Route
             path="/"
@@ -66,14 +84,18 @@ export function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
 
-        <CookieBanner
-          open={bannerOpen}
-          onOpenChange={setBannerOpen}
-          currentConsent={consent}
-          onSaveConsent={handleSaveConsent}
-        />
+        {bannerMounted && (
+          <CookieBanner
+            open={bannerOpen}
+            onOpenChange={setBannerOpen}
+            currentConsent={consent}
+            onSaveConsent={handleSaveConsent}
+          />
+        )}
+        </Suspense>
       </BrowserRouter>
     </MotionConfig>
+    </LazyMotion>
   );
 }
 

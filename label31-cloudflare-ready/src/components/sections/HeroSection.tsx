@@ -69,7 +69,7 @@ export function HeroSection() {
           alt=""
           loading="eager"
           className={cn(
-            "h-auto w-full drop-shadow-[0_10px_30px_rgba(0,0,0,0.65)]",
+            "h-auto w-full drop-shadow-[0_10px_30px_rgba(0,0,0,0.65)] [@media(hover:none)]:drop-shadow-none",
             !reducedMotion && "animate-spin-y"
           )}
         />

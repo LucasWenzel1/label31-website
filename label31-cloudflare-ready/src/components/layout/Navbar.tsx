@@ -32,7 +32,7 @@ export function Navbar() {
       className={cn(
         "fixed inset-x-0 top-0 z-40 flex items-center justify-between gap-3 px-gutter transition-all duration-300",
         isScrolled && !menuOpen
-          ? "bg-ink/80 py-3 backdrop-blur-md"
+          ? "bg-ink/90 py-3 md:bg-ink/80 md:backdrop-blur-md"
           : "py-4 md:py-5"
       )}
     >
@@ -85,7 +85,7 @@ export function Navbar() {
         aria-controls="mobile-nav-drawer"
         aria-expanded={menuOpen}
         onClick={() => setMenuOpen((prev) => !prev)}
-        className="relative z-50 inline-flex min-h-[44px] min-w-[44px] items-center justify-center border border-line bg-ink/60 px-3.5 font-mono text-[11px] uppercase tracking-[0.12em] text-bone backdrop-blur-sm transition-colors hover:border-bone md:hidden"
+        className="relative z-50 inline-flex min-h-[44px] min-w-[44px] items-center justify-center border border-line bg-ink/80 px-3.5 font-mono text-[11px] uppercase tracking-[0.12em] text-bone transition-colors hover:border-bone md:hidden"
       >
         {menuOpen ? "SCHLIESSEN" : "MENÜ"}
       </button>

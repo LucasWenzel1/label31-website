@@ -118,7 +118,12 @@
   .bg-chrome-sheen {
     background-image: var(--gradient-chrome);
     background-size: 200% 100%;
-    animation: chrome-sheen 16s linear infinite;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .bg-chrome-sheen {
+      animation: chrome-sheen 16s linear infinite;
+    }
   }
 
   .text-outline-bone {
@@ -156,6 +161,13 @@
       transparent 60%
     );
   transition: --section-glow 1.1s ease;
+}
+
+/* Touch: kein Vollbild-Neuzeichnen beim Abschnittswechsel */
+@media (hover: none) {
+  .l31-ambient-glow {
+    transition: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

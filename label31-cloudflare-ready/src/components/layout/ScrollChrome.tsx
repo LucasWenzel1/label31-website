@@ -46,7 +46,7 @@ export function ScrollChrome() {
         aria-hidden="true"
         style={reducedMotion ? undefined : { rotate: emblemRotation }}
         className={cn(
-          "pointer-events-none fixed bottom-4 right-4 z-30 h-11 w-11 drop-shadow-[0_6px_16px_rgba(0,0,0,0.65)] transition-opacity duration-300",
+          "pointer-events-none fixed bottom-4 right-4 z-30 h-11 w-11 drop-shadow-[0_6px_16px_rgba(0,0,0,0.65)] [@media(hover:none)]:drop-shadow-none transition-opacity duration-300",
           hideCornerMark ? "opacity-0" : "opacity-100"
         )}
       >

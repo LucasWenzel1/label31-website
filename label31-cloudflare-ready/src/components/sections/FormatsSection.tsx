@@ -86,7 +86,7 @@ function FormatCard({
         )}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 mix-blend-color opacity-40 transition-opacity duration-500 group-hover:opacity-0"
+          className="pointer-events-none absolute inset-0 mix-blend-color opacity-40 [@media(hover:none)]:mix-blend-normal [@media(hover:none)]:opacity-[0.16] transition-opacity duration-500 group-hover:opacity-0"
           style={{ backgroundColor: format.accentColor }}
         />
       </div>

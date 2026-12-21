@@ -32,7 +32,7 @@ export function MerchTeaserSection() {
                 <span aria-hidden="true" className="h-2 w-2 rounded-full bg-stamp" />
                 {MERCH_TEASER.eyebrow}
               </span>
-              <span className="border border-format-wm26/60 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-format-wm26">
+              <span className="border border-stamp/60 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-stamp">
                 {MERCH_TEASER.badge}
               </span>
             </div>

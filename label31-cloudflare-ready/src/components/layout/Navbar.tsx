@@ -5,12 +5,17 @@ import { Button } from "@/components/ui/button";
 import { NAV_ITEMS } from "@/data/site";
 import { useActiveSection } from "@/hooks/use-active-section";
 import { usePrefersReducedMotion } from "@/hooks/use-reduced-motion";
+import { getNextEvent, getTicketTarget } from "@/lib/next-event";
 import { cn } from "@/lib/utils";
 
 export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { activeIndex, totalChapters, activeChapter, isScrolled } = useActiveSection();
   const reducedMotion = usePrefersReducedMotion();
+  const tickets = getTicketTarget(getNextEvent());
+  const ticketLinkProps = tickets.external
+    ? { target: "_blank", rel: "noopener noreferrer" }
+    : {};
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -32,8 +37,8 @@ export function Navbar() {
       className={cn(
         "fixed inset-x-0 top-0 z-40 flex items-center justify-between gap-3 px-gutter transition-all duration-300",
         isScrolled && !menuOpen
-          ? "bg-ink/90 py-3 md:bg-ink/80 md:backdrop-blur-md"
-          : "py-4 md:py-5"
+          ? "bg-ink/95 py-3 md:bg-ink/85 md:backdrop-blur-md"
+          : "py-4 before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:-z-10 before:h-[150%] before:bg-gradient-to-b before:from-ink/85 before:via-ink/40 before:to-transparent md:py-5"
       )}
     >
       <a
@@ -47,7 +52,7 @@ export function Navbar() {
       </a>
 
       {/* Mobile current section readout */}
-      <div className="mr-auto font-mono text-[10px] uppercase leading-[1.3] tracking-[0.12em] text-fog md:hidden">
+      <div className="mr-auto font-mono text-[10px] uppercase leading-[1.3] tracking-[0.12em] text-bone/75 md:hidden">
         <span>{chapterIndexFormatted}</span>
         <strong className="block font-semibold text-bone">
           {activeChapter.label}
@@ -73,7 +78,7 @@ export function Navbar() {
           </a>
         ))}
         <Button asChild variant="chrome">
-          <a href="#dates">
+          <a href={tickets.href} {...ticketLinkProps}>
             Tickets <span aria-hidden="true">→</span>
           </a>
         </Button>
@@ -85,7 +90,7 @@ export function Navbar() {
         aria-controls="mobile-nav-drawer"
         aria-expanded={menuOpen}
         onClick={() => setMenuOpen((prev) => !prev)}
-        className="relative z-50 inline-flex min-h-[44px] min-w-[44px] items-center justify-center border border-line bg-ink/80 px-3.5 font-mono text-[11px] uppercase tracking-[0.12em] text-bone transition-colors hover:border-bone md:hidden"
+        className="relative z-50 inline-flex min-h-[44px] min-w-[44px] items-center justify-center border border-bone/35 bg-ink/80 px-3.5 font-mono text-[11px] uppercase tracking-[0.12em] text-bone transition-colors hover:border-bone md:hidden"
       >
         {menuOpen ? "SCHLIESSEN" : "MENÜ"}
       </button>
@@ -126,7 +131,11 @@ export function Navbar() {
             ))}
             <div className="pt-4">
               <Button asChild variant="chrome">
-                <a href="#dates" onClick={() => setMenuOpen(false)}>
+                <a
+                  href={tickets.href}
+                  {...ticketLinkProps}
+                  onClick={() => setMenuOpen(false)}
+                >
                   Tickets <span aria-hidden="true">→</span>
                 </a>
               </Button>

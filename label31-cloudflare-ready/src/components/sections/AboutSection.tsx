@@ -160,7 +160,7 @@ export function AboutSection() {
 
       {/* Stats row */}
       <div className="px-gutter pb-section pt-12 md:pt-20">
-        <div className="grid grid-cols-1 gap-8 border-t border-line pt-7 sm:grid-cols-3 md:gap-12">
+        <div className="grid grid-cols-1 gap-8 border-t border-line pt-7 sm:grid-cols-2 md:gap-12">
           {MANIFEST_DATA.stats.map((stat) => (
             <div key={stat.description}>
               <AnimatedStatNumber value={stat.value} suffix={stat.suffix} />

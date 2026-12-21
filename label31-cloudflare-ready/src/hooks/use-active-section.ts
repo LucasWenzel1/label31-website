@@ -8,10 +8,11 @@ export interface SectionChapter {
 
 export const SECTION_CHAPTERS: SectionChapter[] = [
   { id: "top", label: "Doors", glow: "#9aa0ab" },
-  { id: "about", label: "Wer wir sind", glow: "#60007b" },
   { id: "dates", label: "Next up", glow: "#d1d3d4" },
+  { id: "about", label: "Wer wir sind", glow: "#60007b" },
   { id: "formate", label: "Die Formate", glow: "#ff2f9b" },
   { id: "break", label: "Peak time", glow: "#ff6b35" },
+  { id: "community", label: "Community", glow: "#b347d1" },
   { id: "artists", label: "Die Crew", glow: "#d0acff" },
   { id: "merch", label: "Merch", glow: "#aad672" },
   { id: "kontakt", label: "Let's make a night", glow: "#9aa0ab" },
@@ -29,7 +30,7 @@ export function useActiveSection() {
       raf = 0;
       const scrollY = window.scrollY;
       const vh = window.innerHeight;
-      setIsScrolled(scrollY > 80);
+      setIsScrolled(scrollY > 24);
 
       let current = 0;
       for (let i = 0; i < SECTION_CHAPTERS.length; i++) {
@@ -46,7 +47,7 @@ export function useActiveSection() {
 
       const footer = document.querySelector("footer");
       const nearFooter = footer ? footer.getBoundingClientRect().top < vh : false;
-      setHideCornerMark(current > 4 || nearFooter);
+      setHideCornerMark(current > 5 || nearFooter);
     };
 
     const onScroll = () => {

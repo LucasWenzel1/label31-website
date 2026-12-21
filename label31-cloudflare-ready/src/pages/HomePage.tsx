@@ -29,9 +29,9 @@ export function HomePage({ onOpenCookieSettings }: HomePageProps) {
       <Navbar />
       <main>
         <HeroSection />
+        <EventsSection />
         <FormatTicker />
         <AboutSection />
-        <EventsSection />
         <FormatsSection />
         <StatementBreak />
         <GallerySection />

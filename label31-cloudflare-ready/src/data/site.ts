@@ -19,9 +19,8 @@ export interface StatItem {
 
 export const NAV_ITEMS: NavItem[] = [
   { label: "Dates", href: "#dates" },
+  { label: "Community", href: "#community" },
   { label: "Formate", href: "#formate" },
-  { label: "Artists", href: "#artists" },
-  { label: "Merch", href: "#merch" },
   { label: "Kontakt", href: "#kontakt" },
 ];
 
@@ -41,7 +40,6 @@ export const TICKER_ITEMS: string[] = [
   "Takeover",
   "Offlocations",
   "Daydrinking",
-  "WM26",
   "Electronic Music Collective",
   "Darmstadt",
 ];
@@ -65,11 +63,6 @@ export const MANIFEST_DATA = {
       imageUrl: "/images/gallery/zinos-spritz-bottles.jpg",
       alt: "Daydrinking bei Zino's",
     },
-    {
-      caption: "04 / WM26",
-      imageUrl: "/images/formats/wm26-ball.jpg",
-      alt: "WM26 by LABEL.31",
-    },
   ] satisfies ManifestSlide[],
   stats: [
     {
@@ -79,17 +72,19 @@ export const MANIFEST_DATA = {
         "Gäste im alten Galeria Kaufhof in Mainz, zusammen mit unserem Partner Motion.",
     },
     {
-      value: 1000,
-      suffix: "+",
-      description:
-        "Leute bei unseren WM26-Abenden. Fußball und Musik als neues Format.",
-    },
-    {
       value: 6,
       description:
         "Formate, von der HomeSession bis zum Daydrinking mit regionalen Partnern.",
     },
   ] satisfies StatItem[],
+} as const;
+
+export const COMMUNITY_DATA = {
+  eyebrow: "Community",
+  titleLines: ["Ihr seid", "die Bewegung"],
+  text: "LABEL.31 gibt es, weil ihr kommt. Jede Nacht, jedes Foto, jeder Moment auf dem Floor gehört euch. Markiert uns auf Instagram, wir teilen eure Momente.",
+  ctaLabel: "Teil der Bewegung werden",
+  ctaUrl: SITE_CONFIG.instagramUrl,
 } as const;
 
 export const EVENTS_HEADER = {

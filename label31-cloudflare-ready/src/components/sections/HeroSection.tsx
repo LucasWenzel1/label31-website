@@ -6,10 +6,13 @@ import { MagneticWrapper } from "@/components/common/MagneticLink";
 import { Button } from "@/components/ui/button";
 import { HERO_DATA } from "@/data/site";
 import { usePrefersReducedMotion } from "@/hooks/use-reduced-motion";
+import { formatEventDate, getNextEvent, getTicketTarget } from "@/lib/next-event";
 import { cn } from "@/lib/utils";
 
 export function HeroSection() {
   const reducedMotion = usePrefersReducedMotion();
+  const nextEvent = getNextEvent();
+  const tickets = getTicketTarget(nextEvent);
   const videoRef = useRef<HTMLVideoElement>(null);
   const saveData =
     typeof navigator !== "undefined" &&
@@ -87,23 +90,45 @@ export function HeroSection() {
           <BrandWordmark animatedChrome className="block h-auto w-full" />
         </motion.h1>
 
+        {nextEvent && (
+          <p className="m-0 mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] uppercase tracking-[0.14em] text-bone md:mt-6 md:text-[12px]">
+            <span className="border border-bone/60 px-2 py-0.5">Next up</span>
+            <span>{formatEventDate(nextEvent.event_date)}</span>
+            <span className="font-semibold">{nextEvent.title}</span>
+            {nextEvent.doors_time && (
+              <span className="text-bone/70">{nextEvent.doors_time}</span>
+            )}
+          </p>
+        )}
+
         <motion.div
           initial={reducedMotion ? false : { y: 16, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.65, delay: reducedMotion ? 0 : 0.12, ease: [0.16, 1, 0.3, 1] }}
-          className="mt-5 flex flex-wrap items-end justify-between gap-5 md:mt-6"
+          className="mt-4 flex flex-wrap items-end justify-between gap-5 md:mt-5"
         >
           <p className="m-0 max-w-[44ch] text-balance text-base text-bone md:text-lg">
             {HERO_DATA.subtitle}
           </p>
 
-          <MagneticWrapper>
-            <Button asChild variant="outline">
-              <a href={HERO_DATA.ctaHref}>
-                {HERO_DATA.ctaLabel} <span aria-hidden="true">↓</span>
-              </a>
-            </Button>
-          </MagneticWrapper>
+          <div className="flex flex-wrap items-center gap-3">
+            {tickets.external && nextEvent && (
+              <MagneticWrapper>
+                <Button asChild variant="chrome">
+                  <a href={tickets.href} target="_blank" rel="noopener noreferrer">
+                    {nextEvent.cta_label} <span aria-hidden="true">→</span>
+                  </a>
+                </Button>
+              </MagneticWrapper>
+            )}
+            <MagneticWrapper>
+              <Button asChild variant="outline">
+                <a href={HERO_DATA.ctaHref}>
+                  {HERO_DATA.ctaLabel} <span aria-hidden="true">↓</span>
+                </a>
+              </Button>
+            </MagneticWrapper>
+          </div>
         </motion.div>
       </div>
     </section>

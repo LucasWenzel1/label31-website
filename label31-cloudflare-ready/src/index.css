@@ -38,6 +38,13 @@
   --color-bone: #eeebe4;
   --color-fog: #9ca3af;
   --color-line: rgba(238, 235, 228, 0.14);
+
+  /* RGB-Kanäle: nötig, damit Tailwind-Deckkraft wie bg-ink/80 oder text-bone/70 funktioniert */
+  --color-ink-rgb: 7 8 11;
+  --color-ink-elevated-rgb: 16 18 24;
+  --color-bone-rgb: 238 235 228;
+  --color-fog-rgb: 156 163 175;
+  --color-stamp-rgb: 209 211 212;
   --color-stamp: #d1d3d4;
   --color-rec: #ff3b30;
 

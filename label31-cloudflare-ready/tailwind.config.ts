@@ -8,13 +8,13 @@ const config: Config = {
     extend: {
       colors: {
         ink: {
-          DEFAULT: "var(--color-ink)",
-          elevated: "var(--color-ink-elevated)",
+          DEFAULT: "rgb(var(--color-ink-rgb) / <alpha-value>)",
+          elevated: "rgb(var(--color-ink-elevated-rgb) / <alpha-value>)",
         },
-        bone: "var(--color-bone)",
-        fog: "var(--color-fog)",
+        bone: "rgb(var(--color-bone-rgb) / <alpha-value>)",
+        fog: "rgb(var(--color-fog-rgb) / <alpha-value>)",
         line: "var(--color-line)",
-        stamp: "var(--color-stamp)",
+        stamp: "rgb(var(--color-stamp-rgb) / <alpha-value>)",
         rec: "var(--color-rec)",
         format: {
           homesession: "var(--accent-homesession)",

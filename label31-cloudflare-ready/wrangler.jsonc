@@ -1,9 +1,21 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "label31-website",
+  "main": "worker/index.ts",
   "compatibility_date": "2026-12-10",
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
-  }
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    // Nur Startseite und Formular laufen durch den Worker, alles andere kommt direkt aus dem Cache.
+    "run_worker_first": ["/", "/api/*"]
+  },
+  // Kontaktformular: Versand über Cloudflare Email Service, kein Drittanbieter.
+  "send_email": [{ "name": "EMAIL" }],
+  // Höchstens 3 Nachrichten pro Minute und IP.
+  "ratelimits": [
+    { "name": "FORMULAR_LIMIT", "namespace_id": "3101", "simple": { "limit": 3, "period": 60 } }
+  ],
+  "observability": { "enabled": true }
 }

@@ -1,0 +1,222 @@
+---
+import { Image } from "astro:assets";
+import Grund from "../layouts/Grund.astro";
+import Kopf from "../komponenten/Kopf.astro";
+import Fuss from "../komponenten/Fuss.astro";
+import Schriftzug from "../komponenten/Schriftzug.astro";
+import Feld from "../komponenten/Feld.astro";
+import Discokugel from "../komponenten/Discokugel.astro";
+import { termine } from "../inhalte/termine";
+import { formate, formatVon } from "../inhalte/formate";
+import { crew } from "../inhalte/crew";
+import { kontakt } from "../inhalte/kontakt";
+import { berlin, ende } from "../inhalte/zeit";
+
+const kommend = termine
+  .map((t) => ({
+    ...t,
+    bis: ende(t.datum).getTime(),
+    beginn: berlin(t.datum, t.einlass).toISOString(),
+    tag: new Intl.DateTimeFormat("de-DE", { weekday: "long", timeZone: "UTC" }).format(new Date(t.datum)),
+    kurz: t.datum.slice(8, 10) + "." + t.datum.slice(5, 7) + ".",
+    farbe: formatVon(t.format),
+  }))
+  .filter((t) => t.bis > Date.now())
+  .sort((a, b) => a.datum.localeCompare(b.datum));
+---
+<Grund titel="LABEL.31 | Elektronische Partys in Darmstadt">
+  <Fragment slot="head">
+    <link rel="preload" as="image" href="/media/hero-poster.webp" fetchpriority="high" />
+    {kommend.map((t) => (
+      <script is:inline type="application/ld+json" data-bis={t.bis} set:html={JSON.stringify({
+        "@context": "https://schema.org", "@type": "MusicEvent",
+        name: t.name, startDate: t.beginn, description: t.info,
+        eventStatus: "https://schema.org/EventScheduled",
+        location: { "@type": "Place", name: t.ort, address: { "@type": "PostalAddress", addressLocality: "Darmstadt", addressCountry: "DE" } },
+        organizer: { "@type": "Organization", name: "LABEL.31", url: "https://labelthirtyone.com/", sameAs: [kontakt.instagram] },
+        offers: { "@type": "Offer", url: t.tickets, availability: t.ausverkauft ? "https://schema.org/SoldOut" : "https://schema.org/InStock" },
+      })} />
+    ))}
+  </Fragment>
+  <Kopf />
+  <main>
+    <section id="start" class="start">
+      <video data-schleife muted loop playsinline preload="none" poster="/media/hero-poster.webp" aria-hidden="true">
+        <source src="/media/hero-aftermovie.mp4" type="video/mp4" />
+      </video>
+      <div class="unten">
+        <h1><Schriftzug chrom /></h1>
+        <div class="zeile">
+          <p>Elektronische Partys aus Darmstadt. Im Club, im leeren Kaufhaus, nachmittags auf der Straße.</p>
+          <div class="naechster">
+            {kommend.filter((t) => !t.ausverkauft).map((t) => (
+              <a class="knopf" data-bis={t.bis} href={t.tickets} target="_blank" rel="noopener">Tickets für {t.kurz}</a>
+            ))}
+            <a class="knopf" href={kontakt.instagram} target="_blank" rel="noopener">Folg uns auf Instagram</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="termine" class="termine" aria-label="Termine">
+      {kommend.map((t) => (
+        <article data-bis={t.bis} style={`--a:${t.farbe.titel};--b:${t.farbe.flaeche}`}>
+          <p class="datum riesig"><time datetime={t.beginn}>{t.kurz}</time></p>
+          <div class="angaben">
+            <h2 class="riesig">{t.name}</h2>
+            <p>{t.tag}, ab {t.einlass} Uhr, {t.ort}<br />{t.info}</p>
+            {t.ausverkauft
+              ? <p><strong>Ausverkauft</strong></p>
+              : <a class="knopf" href={t.tickets} target="_blank" rel="noopener">Tickets kaufen</a>}
+          </div>
+        </article>
+      ))}
+      <article class="leer">
+        <h2 class="riesig">Nächster Termin folgt</h2>
+        <div class="angaben">
+          <p>Neue Termine stehen zuerst auf Instagram.</p>
+          <a class="knopf" href={kontakt.instagram} target="_blank" rel="noopener">Instagram öffnen</a>
+        </div>
+      </article>
+    </section>
+
+    <section id="formate" aria-label="Formate">
+      {formate.map((f) => <Feld format={f} />)}
+    </section>
+
+    <Discokugel />
+
+    <section id="crew" class="crew">
+      <h2 class="riesig">Crew</h2>
+      <ul>
+        {crew.map((a) => (
+          <li class:list={[{ ohne: !a.bild }]}>
+            {a.bild && <Image src={a.bild} alt={`Porträt von ${a.name}`} widths={[360, 720]} sizes="(min-width: 900px) 25vw, 50vw" quality={62} />}
+            <div>
+              <h3 class="riesig">{a.name}</h3>
+              <p><strong>{a.sound}</strong></p>
+              <p>{a.gast && "Gast. "}{a.text}</p>
+              {a.soundcloud && <a href={a.soundcloud} target="_blank" rel="noopener">Sets hören</a>}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section id="kontakt" class="kontakt">
+      <div>
+        <h2 class="riesig">Schreib uns</h2>
+        <p>Für Bookings bitte Artist und Wunschtermin dazuschreiben. Oder per Mail an <a href={`mailto:${kontakt.mail}`}>{kontakt.mail}</a>.</p>
+      </div>
+      <form id="formular" action="/api/kontakt" method="post">
+        <label>Name<input name="name" autocomplete="name" maxlength="120" required /></label>
+        <label>E-Mail<input name="email" type="email" autocomplete="email" maxlength="200" required /></label>
+        <label>Worum geht es?
+          <select name="betreff">{kontakt.betreffs.map((b) => <option>{b}</option>)}</select>
+        </label>
+        <label>Nachricht<textarea name="nachricht" rows="5" maxlength="5000" required></textarea></label>
+        <label class="falle" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off" /></label>
+        <button class="knopf" type="submit">Nachricht senden</button>
+        <p id="rueckmeldung" role="status"></p>
+      </form>
+    </section>
+  </main>
+  <Fuss />
+</Grund>
+
+<script>
+  // Videos laufen nur, solange sie zu sehen sind, und nie bei Datensparmodus oder reduzierter Bewegung.
+  const sparen = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+  if (!sparen && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const wache = new IntersectionObserver((e) => e.forEach(({ target, isIntersecting }) => {
+      const v = target as HTMLVideoElement;
+      if (isIntersecting) v.play().catch(() => {});
+      else v.pause();
+    }), { threshold: 0.15 });
+    document.querySelectorAll("video[data-schleife]").forEach((v) => wache.observe(v));
+  } else {
+    document.querySelectorAll<HTMLVideoElement>("video[data-schleife]:not([poster])").forEach((v) => { v.preload = "metadata"; });
+  }
+
+  const formular = document.querySelector<HTMLFormElement>("#formular")!;
+  const meldung = document.querySelector<HTMLElement>("#rueckmeldung")!;
+  formular.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const knopf = formular.querySelector("button")!;
+    const daten = new FormData(formular);
+    knopf.disabled = true;
+    meldung.textContent = "Wird gesendet";
+    const antwort = await fetch(formular.action, { method: "POST", body: daten }).catch(() => null);
+    knopf.disabled = false;
+    if (antwort?.ok) {
+      formular.reset();
+      meldung.textContent = "Nachricht gesendet. Wir antworten per Mail.";
+    } else if (antwort?.status === 429) {
+      meldung.textContent = "Das waren viele Nachrichten auf einmal. Versuch es in einer Minute noch mal.";
+    } else {
+      const link = document.createElement("a");
+      link.href = `mailto:info@labelthirtyone.com?subject=${encodeURIComponent(`${daten.get("betreff")}: ${daten.get("name")}`)}&body=${encodeURIComponent(String(daten.get("nachricht")))}`;
+      link.textContent = "Per Mail-App schicken";
+      meldung.replaceChildren("Die Nachricht konnte nicht gesendet werden. Dein Text ist noch da. ", link);
+    }
+  });
+</script>
+
+<style>
+  .start { position: relative; height: 100svh; min-height: 540px; display: flex; align-items: flex-end; overflow: hidden; }
+  .start video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .start::after { content: ""; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgb(0 0 0 / .8)); }
+  .unten { position: relative; z-index: 1; width: 100%; padding: 0 var(--rand) calc(24px + env(safe-area-inset-bottom)); }
+  .unten :global(svg) { width: 100%; height: auto; overflow: visible; }
+  .zeile { display: grid; gap: 20px; margin-top: 20px; }
+  .zeile p { max-width: 36ch; font-size: 1.1rem; }
+  .naechster .knopf { width: 100%; }
+  .naechster .knopf:not(:first-child) { display: none; }
+
+  .termine article { background: var(--a); color: var(--b); --knopf: var(--b); --knopf-schrift: #fff; padding: 88px var(--rand) 40px; }
+  .termine article + article:not(.leer) { padding-top: 32px; }
+  .datum { font-size: 41vw; line-height: .95; margin-left: -.03em; }
+  .angaben h2 { font-size: 2.6rem; }
+  .angaben { display: grid; gap: 16px; justify-items: start; margin-top: 20px; font-size: 1.1rem; }
+  .termine .leer { background: var(--silber); color: #000; --knopf: #000; }
+  .leer h2 { font-size: 21vw; }
+  .termine .leer:not(:first-child) { display: none; }
+
+  .crew { background: #fff; color: #000; padding: 88px var(--rand) 72px; }
+  .crew > h2 { font-size: 44vw; line-height: .95; margin-left: -.03em; }
+  .crew ul { display: grid; grid-template-columns: 1fr 1fr; gap: 32px 12px; margin-top: 20px; }
+  .crew :global(img) { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 30%; }
+  .crew h3 { font-size: clamp(1.5rem, 6.6vw, 2.6rem); margin: 12px 0 6px; overflow-wrap: anywhere; }
+  .crew li p { font-size: .95rem; }
+  .crew .ohne { grid-column: 1 / -1; background: #FFAB36; padding: 16px; }
+  .crew .ohne h3 { font-size: 13.5vw; margin-top: 40px; }
+
+  .kontakt { background: var(--blau); color: #fff; padding: 88px var(--rand) 72px; display: grid; gap: 36px; --knopf: #000; --knopf-schrift: #fff; }
+  .kontakt h2 { font-size: 29vw; line-height: .95; margin: 0 0 20px -.03em; }
+  .kontakt p { max-width: 40ch; }
+  form { display: grid; gap: 18px; }
+  label { display: grid; gap: 6px; font-weight: 600; }
+  input, select, textarea { width: 100%; min-height: 52px; padding: 12px 14px; border: 0; border-radius: 0; background: #fff; color: #000; font-weight: 400; font-size: 1.0625rem; }
+  textarea { resize: vertical; }
+  .falle { position: absolute; left: -9999px; }
+  form p:empty { display: none; }
+  button:disabled { opacity: .6; }
+
+  @media (min-width: 900px) {
+    .zeile { grid-template-columns: 1fr auto; align-items: end; }
+    .zeile p { font-size: 1.35rem; }
+    .termine article { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4vw; align-items: end; padding-top: 110px; }
+    .datum { font-size: 27vw; }
+    .angaben h2 { font-size: 4.6vw; }
+    .angaben { margin: 0 0 2.4vw; font-size: 1.25rem; }
+    .leer h2 { font-size: 11vw; }
+    .crew > h2 { font-size: 20vw; }
+    .crew ul { grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .crew h3 { font-size: 2.9vw; }
+    .crew .ohne { display: grid; padding: 24px; }
+    .crew .ohne h3 { font-size: 9vw; margin: 0; }
+    .kontakt { grid-template-columns: 1fr 1fr; gap: 5vw; padding-top: 110px; }
+    .kontakt h2 { font-size: 13vw; }
+    .kontakt p { font-size: 1.2rem; }
+  }
+</style>

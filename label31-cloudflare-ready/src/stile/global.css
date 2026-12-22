@@ -1,0 +1,47 @@
+@font-face { font-family: Anton; src: url("@fontsource/anton/files/anton-latin-400-normal.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: Poppins; src: url("@fontsource/poppins/files/poppins-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: Poppins; src: url("@fontsource/poppins/files/poppins-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+
+:root {
+  --silber: #D1D3D4;
+  --grau: #9CA3AF;
+  --blau: #1E4ED8;
+  --rand: clamp(16px, 3vw, 44px);
+  --titel: Anton, Impact, "Arial Narrow", sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: #000; color: #fff; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; font: 400 1.0625rem/1.5 Poppins, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ul, dl, figure { margin: 0; padding: 0; }
+ul { list-style: none; }
+img, video, canvas, svg { display: block; max-width: 100%; }
+a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 2px; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+::selection { background: #fff; color: #000; }
+
+.riesig {
+  font-family: var(--titel);
+  font-weight: 400;
+  text-transform: uppercase;
+  line-height: .98;
+  letter-spacing: -.015em;
+}
+
+.knopf {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 56px; padding: 0 28px;
+  border: 0; border-radius: 0;
+  background: var(--knopf, #fff); color: var(--knopf-schrift, #000);
+  font-weight: 600; text-decoration: none;
+}
+.knopf:hover { background: var(--knopf-schrift, #000); color: var(--knopf, #fff); }
+.knopf:active { transform: translateY(2px); }
+
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  @view-transition { navigation: none; }
+}

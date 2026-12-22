@@ -62,7 +62,7 @@ async function nachricht(request: Request, env: Env): Promise<Response> {
   const name = zeile("name", 120);
   const mail = zeile("email", 200);
   const wunsch = zeile("betreff", 60);
-  const betreff = kontakt.betreffs.includes(wunsch) ? wunsch : kontakt.betreffs[0];
+  const betreff = kontakt.betreffs.includes(wunsch) ? wunsch : "Allgemeine Anfrage";
   const text = String(daten.get("nachricht") ?? "").trim().slice(0, 5000);
   if (!name || !text || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) return antwort(400, "eingabe");
 

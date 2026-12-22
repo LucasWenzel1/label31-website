@@ -7,7 +7,8 @@ Astro-Seite auf Cloudflare Workers. Jeder Push auf `main` geht automatisch live,
 | Was | Wo |
 | --- | --- |
 | Termine | `src/inhalte/termine.ts` |
-| Formate, Texte, Farben | `src/inhalte/formate.ts` |
+| Formate | `src/inhalte/formate.ts` |
+| Partner | `src/inhalte/partner.ts` |
 | Crew | `src/inhalte/crew.ts` |
 | Fotos auf der Discokugel | JPG in `src/bilder/fotos/` legen (höchstens 16), Beschreibung in `src/inhalte/fotos.ts` |
 

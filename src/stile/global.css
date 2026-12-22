@@ -1,13 +1,12 @@
-@font-face { font-family: Anton; src: url("@fontsource/anton/files/anton-latin-400-normal.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Barlow Condensed"; src: url("@fontsource/barlow-condensed/files/barlow-condensed-latin-900-italic.woff2") format("woff2"); font-weight: 900; font-style: italic; font-display: swap; }
 @font-face { font-family: Poppins; src: url("@fontsource/poppins/files/poppins-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: Poppins; src: url("@fontsource/poppins/files/poppins-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
 
 :root {
   --silber: #D1D3D4;
   --grau: #9CA3AF;
-  --blau: #1E4ED8;
   --rand: clamp(16px, 3vw, 44px);
-  --titel: Anton, Impact, "Arial Narrow", sans-serif;
+  --titel: "Barlow Condensed", Impact, "Arial Narrow", sans-serif;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -24,10 +23,11 @@ button { cursor: pointer; }
 
 .riesig {
   font-family: var(--titel);
-  font-weight: 400;
+  font-weight: 900;
+  font-style: italic;
   text-transform: uppercase;
-  line-height: .98;
-  letter-spacing: -.015em;
+  line-height: .84;
+  letter-spacing: -.02em;
 }
 
 .knopf {
@@ -37,7 +37,7 @@ button { cursor: pointer; }
   background: var(--knopf, #fff); color: var(--knopf-schrift, #000);
   font-weight: 600; text-decoration: none;
 }
-.knopf:hover { background: var(--knopf-schrift, #000); color: var(--knopf, #fff); }
+@media (hover: hover) { .knopf:hover { background: var(--knopf-schrift, #000); color: var(--knopf, #fff); } }
 .knopf:active { transform: translateY(2px); }
 
 @view-transition { navigation: auto; }

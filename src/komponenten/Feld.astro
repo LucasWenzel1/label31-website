@@ -4,57 +4,32 @@ import Kugel from "./Kugel.astro";
 import type { Format } from "../inhalte/formate";
 interface Props { format: Format }
 const { format: f } = Astro.props;
-const poster = f.video?.poster;
 ---
-<article class:list={["feld", { zwei: f.fotos.length > 1 }]} style={`--flaeche:${f.flaeche};--titelfarbe:${f.titel};--schrift:${f.schrift}`}>
-  <p>{f.text}</p>
-  <div class="bilder">
-    {f.fotos.map((foto) => (
-      <figure style={`--v:${foto.bild.width / foto.bild.height}`}>
-        <Image src={foto.bild} alt={foto.alt} widths={[420, 720, 1080]} sizes="(min-width: 900px) 40vw, 75vw" quality={62} />
-      </figure>
-    ))}
-    {f.video && poster && (
-      <figure style={`--v:${540 / 720}`}>
-        <video data-schleife muted loop playsinline preload="none" aria-label={f.video.alt}><source src={f.video.src} type="video/mp4" /></video>
-      </figure>
-    )}
-    {f.id === "takeover" && (
-      <a class="sticker" href="#kontakt">
-        <Kugel />
-        <span>LABEL.31 × dein Club</span>
-      </a>
-    )}
+<article class="feld" style={`--farbe:${f.farbe}`}>
+  <div class="bild">
+    {f.bild && <Image src={f.bild} alt={f.alt} widths={[640, 960, 1280, 1600]} sizes="(min-width: 900px) 60vw, 130vw" quality={64} />}
+    {f.video && <video data-schleife muted loop playsinline preload="none" aria-label={f.alt}><source src={f.video} type="video/mp4" /></video>}
+    {!f.bild && !f.video && <Kugel class="zeichen" />}
   </div>
-  <h3 class="riesig">{f.name.split(" ").length === 2 && f.id !== "face2face" ? f.name.split(" ").map((w) => <span>{w}</span>) : f.name}</h3>
+  <div class="worte">
+    <h3 class="riesig" style={`--z:${f.name.length}`}>{f.name}</h3>
+    <p>{f.text}</p>
+  </div>
 </article>
 <style>
-  .feld { position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: hidden; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: var(--flaeche); color: var(--schrift); padding: calc(76px + env(safe-area-inset-top)) var(--rand) 14px; }
-  p { max-width: 34ch; text-wrap: pretty; }
-  h3 { color: var(--titelfarbe); font-size: min(26vw, 17svh); margin-left: -.03em; }
-  h3 span { display: block; }
-  .bilder { position: relative; margin-top: 16px; container-type: size; }
-  figure { position: absolute; right: 0; bottom: -7svh; height: min(100cqh + 5svh, 78cqw / var(--v)); aspect-ratio: var(--v); }
-  figure :global(img), video { width: 100%; height: 100%; object-fit: cover; background: #000; }
-  .zwei figure:first-child { left: calc(var(--rand) * -1); right: auto; bottom: auto; top: 0; height: min(64cqh, 70cqw / var(--v)); }
-  .zwei figure:last-child { bottom: -9svh; height: min(66cqh, 58cqw / var(--v)); }
-  h3 { position: relative; z-index: 1; }
-  .sticker { position: absolute; right: 4cqw; top: 50%; translate: 0 -50%; width: min(66cqw, 92cqh); aspect-ratio: 1; display: grid; place-items: center; background: #fff; color: #000; text-decoration: none; rotate: -5deg; }
-  .sticker :global(svg) { width: 62%; color: var(--grau); margin-top: 4%; }
-  .sticker span { font-weight: 600; font-size: clamp(.9rem, 7cqw, 1.3rem); margin-top: -4%; }
-  .sticker:hover { rotate: 3deg; }
-  .sticker { transition: rotate .25s; }
-
+  .feld { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 480px; overflow: hidden; background: #000; }
+  .bild { position: absolute; inset: 0; display: grid; place-items: center; }
+  .bild :global(img), video { width: 100%; height: 100%; object-fit: cover; }
+  .bild :global(.zeichen) { width: min(118vw, 90svh); color: var(--farbe); max-width: none; }
+  .worte { position: absolute; inset: auto 0 0; padding: 30svh var(--rand) calc(84px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgb(0 0 0 / .86) 62%); }
+  h3 { color: var(--farbe); font-size: min(26vw, calc(92vw / (var(--z) * .43))); white-space: nowrap; }
+  p { max-width: 36ch; margin-top: 14px; }
   @media (min-width: 900px) {
-    .feld { grid-template: auto 1fr / minmax(0, 1fr) minmax(0, 1fr); padding-top: 110px; }
-    p { font-size: 1.35rem; max-width: 30ch; }
-    h3 { grid-column: 1; align-self: end; font-size: min(17.5vw, 34svh); }
-    .bilder { grid-area: 1 / 2 / 3 / 3; margin: 0 0 20px; }
-    figure { bottom: 0; height: min(100cqh, 92cqw / var(--v)); }
-    .zwei figure:first-child { left: auto; right: 0; height: min(62cqh, 86cqw / var(--v)); }
-    .zwei figure:last-child { bottom: 0; right: auto; left: 14cqw; height: min(58cqh, 66cqw / var(--v)); }
-    .sticker { right: 8cqw; width: min(66cqw, 82cqh); }
+    .bild { left: 40%; }
+    .bild :global(.zeichen) { width: min(48vw, 84svh); }
+    .worte { inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 40px; background: linear-gradient(90deg, #000 40%, transparent 62%); }
+    h3 { font-size: min(17vw, 40svh); }
+    p { font-size: 1.3rem; max-width: 27ch; }
   }
-  /* Sehr flache Fenster (Handy quer): normal scrollen statt stapeln */
-  @media (max-height: 559px) { .feld { position: relative; } }
+  @media (max-height: 479px) { .feld { position: relative; } }
 </style>

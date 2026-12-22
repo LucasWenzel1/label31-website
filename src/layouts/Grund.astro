@@ -1,6 +1,6 @@
 ---
 import "../stile/global.css";
-import anton from "@fontsource/anton/files/anton-latin-400-normal.woff2?url";
+import titelschrift from "@fontsource/barlow-condensed/files/barlow-condensed-latin-900-italic.woff2?url";
 interface Props { titel: string; beschreibung?: string; noindex?: boolean; index?: boolean }
 const {
   titel, noindex,
@@ -28,7 +28,7 @@ const url = new URL(Astro.url.pathname.replace(/\.html$/, "").replace(/\/index$/
     <link rel="icon" type="image/png" href="/favicon-light.png" media="(prefers-color-scheme: light)" />
     <link rel="icon" type="image/png" href="/favicon-dark.png" media="(prefers-color-scheme: dark)" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="preload" as="font" type="font/woff2" href={anton} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={titelschrift} crossorigin />
     <slot name="head" />
   </head>
   <body><slot /></body>

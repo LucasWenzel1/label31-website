@@ -1,33 +1,33 @@
 ---
-import Kugel from "./Kugel.astro";
-const ziele = [["Termine", "#termine"], ["Formate", "#formate"], ["Fotos", "#fotos"], ["Crew", "#crew"], ["Kontakt", "#kontakt"]];
+import Schriftzug from "./Schriftzug.astro";
+const ziele = [["Termine", "/#termine"], ["Community", "/#fotos"], ["Formate", "/#formate"], ["Partner", "/#partner"], ["Kontakt", "/#kontakt"]];
 ---
 <header>
-  <a class="marke" href="#start" aria-label="LABEL.31, nach oben"><Kugel /></a>
-  <nav class="breit" aria-label="Hauptmenü">{ziele.map(([n, h]) => <a href={h}>{n}</a>)}</nav>
-  <button type="button" class="schmal" popovertarget="menue">Menü</button>
+  <a class="marke" href="#termine" aria-label="LABEL.31, nach oben"><Schriftzug chrom /></a>
+  <nav class="breit" aria-label="Hauptmenü">{ziele.map(([n, h]) => <a href={h!.slice(1)}>{n}</a>)}</nav>
+  <button type="button" class="schmal" id="menue-auf">Menü</button>
 </header>
-<div id="menue" popover>
-  <button type="button" popovertarget="menue" popovertargetaction="hide">Schließen</button>
-  <nav aria-label="Menü">{ziele.map(([n, h]) => <a class="riesig" href={h}>{n}</a>)}</nav>
-</div>
+<dialog id="menue" aria-label="Menü">
+  <button type="button">Schließen</button>
+  <nav>{ziele.map(([n, h]) => <a class="riesig" href={h!.slice(1)}>{n}</a>)}</nav>
+</dialog>
 <script>
-  const menue = document.querySelector<HTMLElement>("#menue")!;
-  menue.addEventListener("click", (e) => { if ((e.target as Element).closest("a")) menue.hidePopover(); });
+  // dialog statt popover: läuft auch in älteren Instagram-Browsern
+  const menue = document.querySelector<HTMLDialogElement>("#menue")!;
+  document.querySelector("#menue-auf")!.addEventListener("click", () => menue.showModal());
+  menue.addEventListener("click", (e) => { if ((e.target as Element).closest("a, button")) menue.close(); });
 </script>
 <style>
-  header { position: fixed; inset: 0 0 auto; z-index: 10; display: flex; justify-content: space-between; align-items: center; padding: calc(12px + env(safe-area-inset-top)) var(--rand) 12px; color: #000; pointer-events: none; }
-  header > * { pointer-events: auto; }
-  .marke, .breit, .schmal { background: #fff; }
-  .marke { width: 48px; padding: 6px; }
-  .breit { display: none; gap: 28px; padding: 0 20px; }
-  .breit a { text-decoration: none; font-weight: 600; padding: 12px 0; }
+  header { position: absolute; inset: 0 0 auto; z-index: 10; display: flex; justify-content: space-between; align-items: center; padding: calc(14px + env(safe-area-inset-top)) var(--rand) 0; }
+  .marke { width: clamp(168px, 17vw, 260px); padding: 8px 0; }
+  .breit { display: none; gap: 28px; }
+  .breit a { text-decoration: none; font-weight: 600; padding: 10px 0; }
   .breit a:hover { text-decoration: underline; }
-  button { min-height: 48px; padding: 0 16px; border: 0; background: #fff; color: #000; font-weight: 600; }
-  #menue { inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; padding: calc(12px + env(safe-area-inset-top)) var(--rand) 24px; background: #FF2F92; color: #fff; }
-  #menue:popover-open { display: flex; flex-direction: column; justify-content: space-between; }
-  #menue > button { align-self: flex-end; }
-  #menue nav { display: grid; }
-  #menue nav a { font-size: min(21vw, 14.5dvh); line-height: 1.04; text-decoration: none; }
+  button { min-height: 48px; padding: 0 0 0 20px; border: 0; background: none; color: #fff; font-weight: 600; }
+  dialog { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0; padding: calc(14px + env(safe-area-inset-top)) var(--rand) 32px; background: #000; color: #fff; }
+  dialog[open] { display: flex; flex-direction: column; justify-content: space-between; }
+  dialog > button { align-self: flex-end; }
+  dialog nav { display: grid; gap: 10px; }
+  dialog nav a { font-size: min(20vw, 13vh); text-decoration: none; }
   @media (min-width: 760px) { .breit { display: flex; } .schmal { display: none; } }
 </style>

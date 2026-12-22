@@ -1,7 +1,7 @@
 export const kontakt = {
   mail: "info@labelthirtyone.com",
   instagram: "https://www.instagram.com/label.thirtyone/",
-  betreffs: ["Allgemeine Anfrage", "Booking", "Presse", "Kooperation"],
+  betreffs: ["Kooperation", "Booking", "Presse", "Allgemeine Anfrage"],
 };
 export const impressum = {
   name: "LABEL.31",

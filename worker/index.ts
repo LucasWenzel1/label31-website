@@ -37,6 +37,7 @@ async function startseite(request: Request, env: Env): Promise<Response> {
   const f = fotoTeile(inhalt.bilder);
   const setze = (html: string) => ({ element: (el: Element) => { el.setInnerContent(html, { html: true }); } });
   const fertig = new HTMLRewriter()
+    .on("#akzent", setze(t.akzent))
     .on("#held", setze(t.held))
     .on("#danach", setze(t.danach))
     .on("#leiste", setze(t.leiste))

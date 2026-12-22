@@ -12,14 +12,16 @@ Aufbau und Inhalte: siehe README. Cloudflare baut aus dem Hauptordner, Projekt n
 ## Gestaltung (Instagram, aktuelle Flyer, Branding-Deck)
 - Rund 80 % der mobilen Besucher kommen aus dem Instagram-Browser. Immer bei 390 x 664 px prüfen, nichts verwenden, was dort nicht sicher läuft.
 - Die nächste Party ist der erste Bildschirm, in den zwei Farben ihres Flyers. Danach bleibt sie als Ticket-Leiste unten.
-- Reihenfolge: nächste Party, weitere Termine, wer wir sind (Satz mit Fotowurf), Community (Discokugel), Instagram, Formate, Partner, Kontakt. Instagram ist der wichtigste Kanal und hat einen eigenen Block, nicht im Footer.
+- Roter Faden: Die Seite erzählt in dieser Reihenfolge: nächste Party, weitere Termine, wer wir sind (Satz mit Fotowurf), „Das machen wir“ (Formate), „Das seid ihr“ (Discokugel), „Folg uns“ (Instagram), „Mach was mit uns“ (Partner), „Schreib uns“. Neue Inhalte gehören in einen dieser Schritte, nicht als loser Block dazwischen.
+- Die Flyerfarbe der nächsten Party (`--a`) zieht sich durch alle Buttons, den Banner und die Ticket-Leiste. Alle Bereiche sind schwarz, keine grauen oder weißen Flächen. Instagram ist der wichtigste Kanal und hat einen eigenen Block, nicht im Footer.
 - Footer: nur Impressum, Datenschutz und Cookie-Einstellungen.
 - Bei den Formaten stehen Titel und Text oben, weil sich die nächste Fläche von unten drüberschiebt.
 - Formate sind HomeSession, Face 2 Face, Takeover und Daydrinking. WM26 nur als Zahl nebenbei, Lulu gar nicht.
 - Kein DJ-Booking und keine Crew-Liste. LABEL.31 vermittelt keine DJs, sondern gibt lokalen Artists auf den eigenen Partys eine Bühne.
 - Basis ist reines Schwarz mit echten Clubfotos, Chrom nur im Schriftzug. Farbe kommt vom Flyer, vom Licht in den Fotos und aus den Titeln der Formate.
 - Schriftgrößen und Abstände nur über die Variablen in `src/stile/global.css`: `titel-1` für Bereiche, `titel-2` für Formate und Unterseiten, `titel-3` für Listen, `--abschnitt` und `--luft` für Abstände. Keine Einzelwerte.
-- Am Desktop steht Text unter Überschriften um `--einzug` eingerückt, nie bündig am Rand.
+- Text steht bündig unter seiner Überschrift.
+- Cookie-Banner: mittig, Hintergrund abgedunkelt, Wahl nötig. Ablehnen und Akzeptieren bleiben gleich groß und gleich auffällig, Impressum und Datenschutz ohne Wahl lesbar.
 - Mehrere Termine ansehen: in der Vorschau `/?beispiele` öffnen. Die Beispiele gibt es nur dort (`BEISPIELE` in `wrangler.jsonc`), nie live.
 - Titel in Barlow Condensed Black Italic, Text in Poppins.
 - Keine Mini-Labels über Überschriften, keine Monospace-Schrift, keine Laufschriften, keine Pfeile in Buttons, keine Einblend-Animationen beim Scrollen, keine Glows, keine Zähler, keine Karten mit Rahmen.

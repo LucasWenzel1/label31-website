@@ -3,7 +3,8 @@
 @font-face { font-family: Poppins; src: url("@fontsource/poppins/files/poppins-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
 
 :root {
-  --silber: #D1D3D4;
+  /* Der rote Faden: die Flyerfarben der nächsten Party. Auf der Startseite setzt sie #akzent, sonst bleibt es weiß. */
+  --a: #fff; --a-schrift: #000; --b: #fff; --b-schrift: #000;
   --grau: #9CA3AF;
   --rand: clamp(16px, 3vw, 44px);
   /* Einheitliches Maß für alle Bereiche: hier ändern, nicht in den Komponenten */
@@ -15,12 +16,11 @@
   --abschnitt: 88px;              /* Abstand oben und unten in jedem Bereich */
   --luft: 24px;                   /* zwischen Überschrift, Text und Button */
   --zeile: 36ch;                  /* Textbreite */
-  --einzug: 0px;                  /* Text unter einer Überschrift, am Desktop eingerückt */
   --titel: "Barlow Condensed", Impact, "Arial Narrow", sans-serif;
 }
 
 @media (min-width: 900px) {
-  :root { --rand: 5vw; --einzug: 6vw; --titel-1: min(12.5vw, 15rem, 23svh); --titel-2: min(16vw, 33svh); --titel-3: 4.25rem; --text: clamp(1.125rem, 1.35vw, 1.75rem); --satz: min(8.6vw, 14.6svh); --abschnitt: 128px; --luft: 32px; }
+  :root { --rand: 7vw; --titel-1: min(8.4vw, 10rem, 17svh); --titel-2: min(11vw, 13rem, 23svh); --titel-3: 2.6rem; --text: clamp(1.0625rem, 1.2vw, 1.5rem); --satz: min(6.5vw, 8rem, 11.5svh); --abschnitt: 112px; --luft: 28px; }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -33,7 +33,7 @@ a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 2px;
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
-::selection { background: #fff; color: #000; }
+::selection { background: var(--a); color: var(--a-schrift); }
 
 .riesig {
   font-family: var(--titel);
@@ -52,10 +52,10 @@ button { cursor: pointer; }
   display: inline-flex; align-items: center; justify-content: center;
   min-height: 56px; padding: 0 28px;
   border: 0; border-radius: 0;
-  background: var(--knopf, #fff); color: var(--knopf-schrift, #000);
+  background: var(--knopf, var(--a)); color: var(--knopf-schrift, var(--a-schrift));
   font-weight: 600; text-decoration: none;
 }
-@media (hover: hover) { .knopf:hover { background: var(--knopf-schrift, #000); color: var(--knopf, #fff); } }
+@media (hover: hover) { .knopf:hover { background: var(--knopf-schrift, var(--a-schrift)); color: var(--knopf, var(--a)); } }
 .knopf:active { transform: translateY(2px); }
 
 @view-transition { navigation: auto; }

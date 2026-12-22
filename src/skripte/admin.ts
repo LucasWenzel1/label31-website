@@ -15,7 +15,7 @@ async function hole<T = Antwort>(pfad: string, init?: RequestInit): Promise<T> {
   const r = await fetch(`/api/admin/${pfad}`, init).catch(() => null);
   if (!r) throw new Error("Keine Verbindung. Deine Änderungen sind noch da, versuch es gleich noch mal.");
   const daten = (await r.json().catch(() => ({}))) as { fehler?: string };
-  if (r.status === 401 && !pfad.startsWith("anmelden")) throw new Abgemeldet(daten.fehler);
+  if (r.status === 401 && pfad !== "anmelden") throw new Abgemeldet(daten.fehler);
   if (!r.ok) throw new Error(daten.fehler ?? "Das hat nicht geklappt. Versuch es noch mal.");
   return daten as T;
 }
@@ -40,6 +40,7 @@ function geaendert(ja: boolean, text = ja ? "Noch nicht gespeichert" : "Alles ge
 
 function zeigeAnmeldung() {
   $("anmeldung").hidden = false;
+  $("einrichtung").hidden = true;
   $("bereich").hidden = $("fuss").hidden = $("abmelden").hidden = true;
 }
 
@@ -48,7 +49,7 @@ function zeige(d: Antwort) {
   fotos = d.bilder;
   $("termine").replaceChildren(...[...d.termine].sort((a, b) => a.datum.localeCompare(b.datum)).map((t) => terminFeld(t)));
   zeigeFotos();
-  $("anmeldung").hidden = true;
+  $("anmeldung").hidden = $("einrichtung").hidden = true;
   $("bereich").hidden = $("fuss").hidden = $("abmelden").hidden = false;
   geaendert(false);
 }
@@ -156,6 +157,23 @@ $("code-eingeben").addEventListener("submit", (e) => {
     zeige(await hole("inhalt"));
   });
 });
+
+const passwortForm = (id: string, pfad: string, mehr: () => object, danach: () => Promise<void>) =>
+  $(id).addEventListener("submit", (e) => {
+    e.preventDefault();
+    const form = e.target as HTMLFormElement;
+    void mit((e as SubmitEvent).submitter as HTMLButtonElement, async () => {
+      await hole(pfad, { method: "POST", body: JSON.stringify({ passwort: new FormData(form).get("passwort"), ...mehr() }) });
+      form.reset();
+      await danach();
+    });
+  });
+const einmal = /^#einrichten=([a-z0-9]{40})$/.exec(location.hash)?.[1];
+const lade = async () => zeige(await hole("inhalt"));
+passwortForm("mit-passwort", "anmelden", () => ({}), lade);
+passwortForm("passwort-einrichten", "einrichten", () => ({ token: einmal }), async () => { history.replaceState(null, "", "/admin"); await lade(); });
+passwortForm("passwort-aendern", "passwort", () => ({}), async () => { $("stand").textContent = "Passwort geändert"; });
+
 $("abmelden").addEventListener("click", () => void mit(null, async () => { await hole("abmelden", { method: "POST" }); geaendert(false); location.reload(); }));
 
 $("termin-neu").addEventListener("click", () => {
@@ -193,4 +211,5 @@ $("speichern").addEventListener("click", (e) => void mit(e.currentTarget as HTML
 
 addEventListener("beforeunload", (e) => { if (offen) e.preventDefault(); });
 
-void mit(null, async () => zeige(await hole("inhalt")));
+if (einmal) $("einrichtung").hidden = false;
+else void mit(null, lade);

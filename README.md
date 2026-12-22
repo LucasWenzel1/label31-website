@@ -4,7 +4,7 @@ Astro-Seite auf Cloudflare Workers. Jeder Push auf `main` geht automatisch live,
 
 ## Termine und Fotos ändern
 
-Auf der Website `/admin` öffnen, Code aus dem Postfach `info@labelthirtyone.com` eingeben, ändern, speichern. Das geht am Handy und ist sofort live, ohne GitHub.
+Auf der Website `/admin` öffnen, mit Passwort anmelden (vergessen: Code an `info@labelthirtyone.com`), ändern, speichern. Das geht am Handy und ist sofort live, ohne GitHub.
 
 - Der nächste Termin steht automatisch groß auf der Startseite, vergangene verschwinden am Morgen danach um 8 Uhr.
 - Neue Fotos landen vorn auf der Discokugel. Sie werden beim Hochladen verkleinert, Standortdaten fallen weg.

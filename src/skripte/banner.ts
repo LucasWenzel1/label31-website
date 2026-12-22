@@ -9,33 +9,42 @@ interface Consent {
   sendQueuedEvents(): void;
 }
 const consent = () => (window as unknown as { zaraz?: { consent?: Consent } }).zaraz?.consent;
-const banner = document.querySelector<HTMLElement>("#banner")!;
-const gewaehlt = () => /(?:^|; )zaraz-consent=/.test(document.cookie);
+const banner = document.querySelector<HTMLDialogElement>("#banner")!;
+// Zaraz läuft nur auf labelthirtyone.com. In den Vorschauen ist der Banner nur zur Ansicht da, einmal je Tab.
+const vorschau = location.hostname.endsWith(".workers.dev");
+const gewaehlt = () => {
+  if (/(?:^|; )zaraz-consent=/.test(document.cookie)) return true;
+  try { return vorschau && sessionStorage.getItem("banner") === "gewählt"; } catch { return false; }
+};
+let pflicht = false; // Startseite: erst wählen, dann weiter. Impressum und Datenschutz bleiben frei lesbar.
 
-// Der Banner meldet seine Höhe, damit er den Ticket-Button nicht verdeckt.
-const hoehe = () => document.documentElement.style.setProperty("--banner", `${banner.hidden ? 0 : banner.offsetHeight}px`);
-const zeige = (ja: boolean) => { banner.hidden = !ja; hoehe(); };
-addEventListener("resize", hoehe);
-
+const zeige = () => { if (!banner.open) banner.showModal(); };
 banner.addEventListener("click", (e) => {
   const wahl = (e.target as Element).closest("button")?.value;
   if (!wahl) return;
   consent()?.setAll(wahl === "ja");
   if (wahl === "ja") consent()?.sendQueuedEvents();
-  zeige(false);
+  if (vorschau) try { sessionStorage.setItem("banner", "gewählt"); } catch { /* egal, dann fragt die Vorschau noch mal */ }
+  pflicht = false;
+  banner.close();
 });
-document.querySelectorAll("[data-cookies]").forEach((k) => k.addEventListener("click", () => zeige(true)));
+banner.addEventListener("cancel", (e) => { if (pflicht) e.preventDefault(); });
+banner.addEventListener("close", () => { if (pflicht) zeige(); });
+document.querySelectorAll("[data-cookies]").forEach((k) => k.addEventListener("click", zeige));
 
+function frage() {
+  if (location.pathname !== "/" || gewaehlt()) return;
+  pflicht = true;
+  zeige();
+}
 function bereit() {
   // Das Fenster von Zaraz bleibt zu, sonst blockiert es unsichtbar die Seite.
   const zu = () => { const c = consent(); if (c?.modal) c.modal = false; };
   zu();
   new MutationObserver(zu).observe(document.body, { childList: true });
-  if (!gewaehlt()) zeige(true);
+  frage();
 }
 if (consent()?.APIReady) bereit();
 else document.addEventListener("zarazConsentAPIReady", bereit, { once: true });
-
-// Zaraz läuft nur auf labelthirtyone.com. In den Vorschauen zeigt sich der Banner trotzdem, damit man ihn beurteilen kann.
-if (location.hostname.endsWith(".workers.dev")) zeige(true);
+if (vorschau) frage();
 export {};

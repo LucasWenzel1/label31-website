@@ -34,11 +34,11 @@ const f = fotoTeile(await startFotos());
   @media (min-width: 760px) { #fotoliste { columns: 4; } }
   /* Am Desktop alles auf einem Bildschirm: links Titel und Text, rechts die Kugel */
   @media (min-width: 900px) {
-    .kugelbuehne { min-height: 100vh; min-height: 100svh; padding-block: 0; display: grid; grid-template-columns: 1fr min(60vw, 100svh); grid-template-rows: 1fr auto auto 1fr; }
-    .kugelbuehne h2 { grid-area: 2 / 1; position: relative; z-index: 1; width: min-content; pointer-events: none; }
-    .kugelbuehne > p { grid-area: 3 / 1; position: relative; z-index: 1; max-width: 25ch; margin-left: var(--einzug); }
-    .kugelbuehne details { grid-area: 4 / 1; margin-left: var(--einzug); }
-    .kugelbuehne details[open] { grid-area: 5 / 1 / 6 / 3; margin-left: 0; }
-    .kugelbuehne canvas { grid-area: 1 / 2 / 5; align-self: center; width: 108%; max-width: none; margin: 0; }
+    .kugelbuehne { padding-block: calc(var(--abschnitt) / 2); display: grid; grid-template-columns: 1fr min(42vw, 84svh); grid-template-rows: 1fr auto auto 1fr; }
+    .kugelbuehne h2 { grid-area: 2 / 1; position: relative; z-index: 1; white-space: nowrap; pointer-events: none; }
+    .kugelbuehne > p { grid-area: 3 / 1; }
+    .kugelbuehne details { grid-area: 4 / 1; margin-top: 12px; }
+    .kugelbuehne details[open] { grid-area: 5 / 1 / 6 / 3; }
+    .kugelbuehne canvas { grid-area: 1 / 2 / 5; align-self: center; width: 100%; margin: 0; }
   }
 </style>

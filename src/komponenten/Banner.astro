@@ -1,18 +1,24 @@
-<section id="banner" aria-label="Cookies" hidden>
-  <p>Dürfen wir mit Google Analytics zählen, wie die Seite genutzt wird? <a href="/datenschutz">Datenschutz</a></p>
+<dialog id="banner" aria-labelledby="banner-titel">
+  <h2 id="banner-titel" class="riesig" tabindex="-1" autofocus>Dürfen wir mitzählen?</h2>
+  <p>Mit Google Analytics sehen wir, was auf der Seite ankommt. Dafür setzt Google Cookies und verarbeitet Daten auch in den USA. Lehnst du ab, läuft hier alles genauso. Ändern kannst du deine Wahl jederzeit ganz unten unter Cookie-Einstellungen.</p>
+  <!-- Beide Knöpfe gleich groß und gleich auffällig: Nur dann gilt die Zustimmung als freiwillig. -->
   <div>
     <button type="button" class="knopf" value="nein">Ablehnen</button>
     <button type="button" class="knopf" value="ja">Akzeptieren</button>
   </div>
-</section>
+  <nav aria-label="Rechtliches zum Banner"><a href="/datenschutz">Datenschutz</a><a href="/impressum">Impressum</a></nav>
+</dialog>
 <script>import "../skripte/banner";</script>
 <style is:global>
-  /* Eigener Banner statt des großen Fensters von Zaraz */
+  /* Eigener Banner statt des Fensters von Zaraz, in der Farbe der nächsten Party */
   .cf_modal_container { display: none !important; }
-  #banner { position: fixed; z-index: 20; inset: auto 0 0; background: #fff; color: #000; padding: 14px var(--rand) calc(14px + env(safe-area-inset-bottom)); display: grid; gap: 12px; --knopf: #000; --knopf-schrift: #fff; }
-  #banner[hidden] { display: none; }
-  #banner p { font-size: .95rem; line-height: 1.4; max-width: 60ch; }
+  html:has(#banner[open]) { overflow: hidden; }
+  #banner { width: min(calc(100% - 32px), 540px); max-height: calc(100% - 32px); margin: auto; border: 0; padding: clamp(22px, 6vw, 36px); background: var(--a); color: var(--a-schrift); --knopf: var(--a-schrift); --knopf-schrift: var(--a); }
+  #banner::backdrop { background: rgb(0 0 0 / .72); }
+  #banner h2 { font-size: min(14.5vw, 4.5rem); outline: 0; }
+  #banner p { margin: 16px 0 20px; font-size: 1rem; line-height: 1.45; }
   #banner div { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  #banner .knopf { min-height: 48px; padding: 0 18px; }
-  @media (min-width: 900px) { #banner { grid-template-columns: 1fr auto; align-items: center; } }
+  #banner .knopf { padding: 0 8px; }
+  #banner nav { display: flex; gap: 24px; margin: 8px 0 -12px; font-size: .95rem; }
+  #banner nav a { display: inline-flex; align-items: center; min-height: 44px; }
 </style>

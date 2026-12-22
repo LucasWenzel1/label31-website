@@ -23,8 +23,8 @@ const { format: f } = Astro.props;
     /* Titel über die ganze Breite, darunter Text links und Foto rechts bis an den Rand */
     .feld { grid-template: auto minmax(0, 1fr) / 38% 62%; }
     .worte { display: contents; }
-    h3 { grid-column: 1 / 3; padding: 44px var(--rand) 36px; }
-    p { grid-area: 2 / 1; max-width: 22ch; margin: 0; padding-left: calc(var(--rand) + var(--einzug)); box-sizing: content-box; font-size: calc(var(--text) * 1.2); line-height: 1.4; }
+    h3 { grid-column: 1 / 3; padding: 40px var(--rand) 28px; }
+    p { grid-area: 2 / 1; max-width: 22ch; margin: 0; padding-left: var(--rand); box-sizing: content-box; font-size: calc(var(--text) * 1.2); line-height: 1.4; }
     .bild { grid-area: 2 / 2; object-position: var(--ausschnitt-breit); }
   }
   @media (max-height: 479px) { .feld { position: relative; margin-bottom: 0; } }

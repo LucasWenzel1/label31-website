@@ -10,6 +10,7 @@ export function terminTeile(alle: Termin[], jetzt = Date.now()) {
     .sort((a, b) => (a.datum + a.einlass).localeCompare(b.datum + b.einlass));
   const [naechste, ...danach] = kommend;
   return {
+    akzent: naechste ? `html:root{${farben(naechste)}}` : "",
     held: naechste ? held(naechste) : ohneTermin,
     danach: danach.map(zeile).join(""),
     leiste: naechste && !naechste.ausverkauft ? leiste(naechste) : "",
@@ -26,7 +27,7 @@ const farben = (t: Termin) =>
 
 function held(t: Termin): string {
   const laenge = Math.max(4, ...t.gross.map((z) => z.length));
-  return `<i class="licht" style="${farben(t)}"></i><article class="held" style="${farben(t)};--z:${laenge}">
+  return `<i class="licht"></i><article class="held" style="--z:${laenge}">
     <h1 class="riesig" aria-label="${sicher(t.name)}">${t.gross.map((z) => `<span>${sicher(z)}</span>`).join("")}${t.zusatz ? `<em>${sicher(t.zusatz)}</em>` : ""}</h1>
     <div class="daten"><p class="wann">${tag(t)}, ${kurz(t)} ${uhr(t)}</p><p>${sicher(t.info)}</p></div>
     ${t.ausverkauft ? `<p class="knopf">Ausverkauft</p>` : `<a class="knopf" href="${sicher(t.tickets)}">Tickets kaufen</a>`}
@@ -43,7 +44,7 @@ const zeile = (t: Termin) =>
   `<li style="${farben(t)}"><a href="${sicher(t.tickets)}"><span class="riesig">${kurz(t)}</span><strong class="riesig">${sicher(t.name)}</strong><span>${tag(t)}, ${uhr(t)}<br>${sicher(t.ort)}</span><b>${t.ausverkauft ? "Ausverkauft" : "Tickets"}</b></a></li>`;
 
 const leiste = (t: Termin) =>
-  `<a href="${sicher(t.tickets)}" style="${farben(t)}"><span>${kurz(t)} ${sicher(t.name)}</span><strong>Tickets</strong></a>`;
+  `<a href="${sicher(t.tickets)}"><span>${kurz(t)} ${sicher(t.name)}</span><strong>Tickets</strong></a>`;
 
 const schema = (t: Termin) => ({
   "@context": "https://schema.org",

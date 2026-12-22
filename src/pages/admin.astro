@@ -11,13 +11,27 @@ import Schriftzug from "../komponenten/Schriftzug.astro";
 
     <section id="anmeldung" hidden>
       <h1>Anmelden</h1>
-      <form id="code-holen">
-        <p>Du bekommst einen Code an info@labelthirtyone.com.</p>
-        <button class="knopf">Code schicken</button>
+      <form id="mit-passwort" class="anmeldeform">
+        <input type="hidden" name="username" value="LABEL.31" autocomplete="username" />
+        <label>Passwort<input name="passwort" type="password" autocomplete="current-password" required /></label>
+        <button class="knopf">Anmelden</button>
       </form>
-      <form id="code-eingeben" hidden>
+      <form id="code-holen">
+        <p>Passwort vergessen? Dann hol dir einen Code an info@labelthirtyone.com.</p>
+        <button class="link">Code schicken</button>
+      </form>
+      <form id="code-eingeben" class="anmeldeform" hidden>
         <label>Code aus der Mail<input name="code" autocomplete="one-time-code" autocapitalize="none" spellcheck="false" required /></label>
         <button class="knopf">Anmelden</button>
+      </form>
+    </section>
+
+    <section id="einrichtung" hidden>
+      <h1>Passwort festlegen</h1>
+      <p>Mindestens 12 Zeichen. Danach funktioniert dieser Link nicht mehr.</p>
+      <form id="passwort-einrichten" class="anmeldeform">
+        <label>Neues Passwort<input name="passwort" type="password" autocomplete="new-password" minlength="12" maxlength="200" required /></label>
+        <button class="knopf">Festlegen und anmelden</button>
       </form>
     </section>
 
@@ -31,6 +45,14 @@ import Schriftzug from "../komponenten/Schriftzug.astro";
         <div class="kopf"><h1>Fotos</h1><label class="knopf klein">Fotos hochladen<input type="file" id="foto-wahl" accept="image/*" multiple hidden /></label></div>
         <p>Die ersten 16 Fotos sind auf der Discokugel, die weiteren in der Liste darunter. Neue kommen nach vorn.</p>
         <ul id="fotos"></ul>
+      </section>
+      <section>
+        <h1>Passwort ändern</h1>
+        <p>Mindestens 12 Zeichen. Alle anderen Geräte werden abgemeldet.</p>
+        <form id="passwort-aendern" class="anmeldeform">
+          <label>Neues Passwort<input name="passwort" type="password" autocomplete="new-password" minlength="12" maxlength="200" required /></label>
+          <button class="knopf">Passwort ändern</button>
+        </form>
       </section>
     </div>
     <div id="fuss" hidden>
@@ -78,8 +100,10 @@ import Schriftzug from "../komponenten/Schriftzug.astro";
   #pflege label:not(.knopf, .haken) { display: grid; gap: 6px; font-weight: 600; }
   #pflege :is(input:not([type=checkbox], [type=color]), textarea) { width: 100%; min-height: 50px; padding: 11px 13px; border: 0; border-radius: 0; background: #fff; color: #000; font-weight: 400; }
   #pflege input[type=color] { width: 100%; height: 50px; padding: 0; border: 2px solid #fff; background: none; }
-  #code-eingeben { display: grid; gap: 16px; margin-top: 24px; max-width: 340px; }
-  #code-eingeben[hidden] { display: none; }
+  .anmeldeform { display: grid; gap: 16px; margin-top: 24px; max-width: 340px; }
+  #code-holen { margin-top: 40px; }
+  #code-holen p { margin-bottom: 0; }
+  .anmeldeform[hidden] { display: none; }
   .termin { border-top: 1px solid #555; }
   .termin:last-child { border-bottom: 1px solid #555; }
   .termin summary { min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; font-weight: 600; list-style: none; }

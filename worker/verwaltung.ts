@@ -6,7 +6,10 @@ const COOKIE = "__Host-l31";
 const MINUTE = 60_000;
 const SITZUNG = 30 * 24 * 60 * MINUTE;
 
-/** Anmeldung ohne Passwort: Ein Code geht an das LABEL.31-Postfach. Wer es lesen kann, darf pflegen. */
+/**
+ * Anmeldung mit Passwort oder mit einem Code an das LABEL.31-Postfach.
+ * Das Passwort legt man über einen einmaligen Link (/admin#einrichten=...) oder angemeldet im Pflegebereich fest.
+ */
 export async function verwaltung(request: Request, env: Env, pfad: string): Promise<Response> {
   const art = `${request.method} ${pfad}`;
   if (request.method !== "GET" && !gleicheHerkunft(request)) return antwort({ fehler: "Nicht erlaubt." }, 403);
@@ -14,11 +17,14 @@ export async function verwaltung(request: Request, env: Env, pfad: string): Prom
   if (art === "POST /api/admin/code") return schickeCode(request, env);
   if (art === "POST /api/admin/anmelden") return anmelden(request, env);
 
+  if (art === "POST /api/admin/einrichten") return einrichten(request, env);
+
   const sitzung = cookie(request);
   if (!sitzung || !(await gueltig(env, sitzung, "sitzung"))) return antwort({ fehler: "Bitte anmelden." }, 401);
 
   if (art === "GET /api/admin/inhalt") return antwort(await ladeInhalt(env));
   if (art === "PUT /api/admin/inhalt") return speichern(request, env);
+  if (art === "POST /api/admin/passwort") return setzePasswort(env, await passwortAus(request));
   if (art === "POST /api/admin/foto") return hochladen(request, env);
   if (art === "POST /api/admin/abmelden") {
     await env.DB.prepare("DELETE FROM zugang WHERE hash = ?").bind(await hash(sitzung)).run();
@@ -54,18 +60,63 @@ async function schickeCode(request: Request, env: Env): Promise<Response> {
 
 async function anmelden(request: Request, env: Env): Promise<Response> {
   if (!(await darf(request, env, "anmelden"))) return antwort({ fehler: "Zu viele Versuche. Warte eine Minute." }, 429);
-  const { code } = (await request.json().catch(() => ({}))) as { code?: unknown };
+  const { code, passwort } = (await request.json().catch(() => ({}))) as { code?: unknown; passwort?: unknown };
+  if (typeof passwort === "string") {
+    return (await stimmt(env, passwort.slice(0, 200))) ? neueSitzung(env) : antwort({ fehler: "Das Passwort stimmt nicht." }, 401);
+  }
   const sauber = typeof code === "string" ? code.toLowerCase().replace(/[^a-z0-9]/g, "") : "";
   // Löschen und Prüfen in einem Schritt: Jeder Code funktioniert genau einmal.
   const treffer = sauber.length === 8 &&
     (await env.DB.prepare("DELETE FROM zugang WHERE hash = ? AND art = 'code' AND bis > ? RETURNING hash").bind(await hash(sauber), Date.now()).first());
   if (!treffer) return antwort({ fehler: "Der Code stimmt nicht oder ist abgelaufen." }, 401);
+  return neueSitzung(env);
+}
 
+async function neueSitzung(env: Env): Promise<Response> {
   const token = zufall(40, "abcdefghijklmnopqrstuvwxyz0123456789");
   await env.DB.prepare("INSERT INTO zugang (hash, art, bis) VALUES (?, 'sitzung', ?)").bind(await hash(token), Date.now() + SITZUNG).run();
   return antwort({ ok: true }, 200, {
     "Set-Cookie": `${COOKIE}=${token}; Path=/; Max-Age=${SITZUNG / 1000}; Secure; HttpOnly; SameSite=Strict`,
   });
+}
+
+/** Einmaliger Link: Er wird erst verbraucht, wenn das neue Passwort lang genug ist. */
+async function einrichten(request: Request, env: Env): Promise<Response> {
+  if (!(await darf(request, env, "einrichten"))) return antwort({ fehler: "Zu viele Versuche. Warte eine Minute." }, 429);
+  const { token, passwort } = (await request.json().catch(() => ({}))) as { token?: unknown; passwort?: unknown };
+  if (typeof token !== "string" || typeof passwort !== "string") return antwort({ fehler: "Die Eingabe ist unvollständig." }, 400);
+  if (!langGenug(passwort)) return antwort({ fehler: ZU_KURZ }, 400);
+  const treffer = await env.DB.prepare("DELETE FROM zugang WHERE hash = ? AND art = 'einrichten' AND bis > ? RETURNING hash").bind(await hash(token), Date.now()).first();
+  if (!treffer) return antwort({ fehler: "Der Link wurde schon benutzt oder ist abgelaufen." }, 403);
+  return setzePasswort(env, passwort);
+}
+
+const ZU_KURZ = "Das Passwort braucht mindestens 12 Zeichen.";
+const langGenug = (p: string) => p.length >= 12 && p.length <= 200;
+const passwortAus = async (r: Request) => String(((await r.json().catch(() => ({}))) as { passwort?: unknown }).passwort ?? "");
+
+/** Ein neues Passwort meldet alle anderen Geräte ab. */
+async function setzePasswort(env: Env, passwort: string): Promise<Response> {
+  if (!langGenug(passwort)) return antwort({ fehler: ZU_KURZ }, 400);
+  const salz = zufall(32, "0123456789abcdef");
+  await env.DB.batch([
+    env.DB.prepare("INSERT INTO passwort (id, salz, hash) VALUES (1, ?1, ?2) ON CONFLICT (id) DO UPDATE SET salz = ?1, hash = ?2").bind(salz, await streck(passwort, salz)),
+    env.DB.prepare("DELETE FROM zugang WHERE art = 'sitzung'"),
+  ]);
+  return neueSitzung(env);
+}
+
+async function stimmt(env: Env, passwort: string): Promise<boolean> {
+  const p = await env.DB.prepare("SELECT salz, hash FROM passwort WHERE id = 1").first<{ salz: string; hash: string }>();
+  if (!p) return false;
+  const bytes = (t: string) => new TextEncoder().encode(t);
+  return crypto.subtle.timingSafeEqual(bytes(await streck(passwort, p.salz)), bytes(p.hash));
+}
+
+/** PBKDF2 mit 100.000 Runden, mehr lässt Cloudflare nicht zu. */
+async function streck(passwort: string, salz: string): Promise<string> {
+  const schluessel = await crypto.subtle.importKey("raw", new TextEncoder().encode(passwort), "PBKDF2", false, ["deriveBits"]);
+  return hex(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: new TextEncoder().encode(salz), iterations: 100_000 }, schluessel, 256));
 }
 
 async function speichern(request: Request, env: Env): Promise<Response> {
@@ -104,9 +155,9 @@ const cookie = (r: Request) =>
   r.headers.get("Cookie")?.split(/;\s*/).find((c) => c.startsWith(`${COOKIE}=`))?.slice(COOKIE.length + 1);
 
 async function hash(text: string): Promise<string> {
-  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-  return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  return hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)));
 }
+const hex = (b: ArrayBuffer) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
 
 /** Gleichverteilt: Bytes, die das Alphabet verzerren würden, werden verworfen. */
 function zufall(laenge: number, alphabet: string): string {

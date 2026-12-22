@@ -1,0 +1,35 @@
+---
+import "../stile/global.css";
+import titelschrift from "@fontsource/barlow-condensed/files/barlow-condensed-latin-900-italic.woff2?url";
+interface Props { titel: string; beschreibung?: string; noindex?: boolean; index?: boolean }
+const {
+  titel, noindex,
+  beschreibung = "LABEL.31 macht elektronische Partys in Darmstadt: HomeSession, Face 2 Face, Takeover und Daydrinking. Termine und Tickets.",
+} = Astro.props;
+const url = new URL(Astro.url.pathname.replace(/\.html$/, "").replace(/\/index$/, "/"), Astro.site);
+---
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{titel}</title>
+    <meta name="description" content={beschreibung} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:site_name" content="LABEL.31" />
+    <meta property="og:title" content={titel} />
+    <meta property="og:description" content={beschreibung} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={new URL("/og.jpg", Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#000000" />
+    <link rel="icon" type="image/png" href="/favicon-light.png" media="(prefers-color-scheme: light)" />
+    <link rel="icon" type="image/png" href="/favicon-dark.png" media="(prefers-color-scheme: dark)" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" as="font" type="font/woff2" href={titelschrift} crossorigin />
+    <slot name="head" />
+  </head>
+  <body><slot /></body>
+</html>

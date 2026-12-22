@@ -1,0 +1,44 @@
+---
+import { startFotos } from "../inhalte/fotos";
+import { fotoTeile } from "../vorlagen/fotos";
+const f = fotoTeile(await startFotos());
+---
+<section id="fotos" class="kugelbuehne">
+  <h2 class="riesig titel-1">Das seid ihr</h2>
+  <canvas id="kugel" data-kacheln={f.kacheln} aria-hidden="true"></canvas>
+  <p>Dreh die Kugel. Jede Fläche ist ein Foto von unseren Partys, antippen macht es groß. Warst du dabei? Markier uns auf Instagram.</p>
+  <details>
+    <summary>Alle Fotos als Liste</summary>
+    <ul id="fotoliste" set:html={f.liste} />
+  </details>
+  <dialog id="gross" aria-label="Foto">
+    <div id="fotosgross" set:html={f.gross} />
+    <button type="button" data-zu>Schließen</button>
+  </dialog>
+</section>
+<script>import "../skripte/discokugel";</script>
+<style is:global>
+  .kugelbuehne { background: #000; padding: var(--abschnitt) var(--rand) 0; overflow: hidden; }
+  .kugelbuehne canvas { width: min(100%, 92svh, 900px); aspect-ratio: 1; margin: -5vw auto 0; touch-action: pan-y; cursor: grab; }
+  .kugelbuehne canvas:active { cursor: grabbing; }
+  .kugelbuehne p { max-width: var(--zeile); margin-top: var(--luft); }
+  .kugelbuehne summary { min-height: 48px; display: inline-flex; align-items: center; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+  #fotoliste { columns: 2; column-gap: 8px; margin-top: 12px; }
+  #fotoliste li { break-inside: avoid; margin-bottom: 8px; }
+  #fotoliste button { padding: 0; border: 0; background: none; display: block; width: 100%; }
+  #fotoliste img { width: 100%; height: auto; }
+  #gross { width: 100vw; height: 100%; max-width: none; max-height: none; border: 0; padding: 0; background: #000; color: #fff; }
+  #gross figure:not([hidden]) { display: grid; place-items: center; height: 100vh; height: 100dvh; }
+  #gross img { max-width: 100vw; max-height: 100vh; max-height: 100dvh; }
+  #gross > button { position: fixed; right: var(--rand); top: calc(12px + env(safe-area-inset-top)); min-height: 44px; padding: 0 16px; border: 0; background: #fff; color: #000; font-weight: 600; }
+  @media (min-width: 760px) { #fotoliste { columns: 4; } }
+  /* Am Desktop alles auf einem Bildschirm: links Titel und Text, rechts die Kugel */
+  @media (min-width: 900px) {
+    .kugelbuehne { padding-block: calc(var(--abschnitt) / 2); display: grid; grid-template-columns: 1fr min(42vw, 84svh); grid-template-rows: 1fr auto auto 1fr; }
+    .kugelbuehne h2 { grid-area: 2 / 1; position: relative; z-index: 1; white-space: nowrap; pointer-events: none; }
+    .kugelbuehne > p { grid-area: 3 / 1; }
+    .kugelbuehne details { grid-area: 4 / 1; margin-top: 12px; }
+    .kugelbuehne details[open] { grid-area: 5 / 1 / 6 / 3; }
+    .kugelbuehne canvas { grid-area: 1 / 2 / 5; align-self: center; width: 100%; margin: 0; }
+  }
+</style>

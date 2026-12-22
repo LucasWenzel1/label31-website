@@ -1,0 +1,26 @@
+---
+import Grund from "./Grund.astro";
+import Banner from "../komponenten/Banner.astro";
+import Fuss from "../komponenten/Fuss.astro";
+import Marke from "../komponenten/Marke.astro";
+const { titel } = Astro.props;
+---
+<Grund titel={`${titel} | LABEL.31`} noindex>
+  <main>
+    <a class="heim" href="/" aria-label="LABEL.31, zur Startseite"><Marke /></a>
+    <h1 class="riesig titel-2">{titel}</h1>
+    <div class="text"><slot /></div>
+  </main>
+  <Fuss />
+  <Banner />
+</Grund>
+<style>
+  main { background: #000; color: #fff; padding: 14px var(--rand) var(--abschnitt); }
+  .heim { display: inline-block; }
+  h1 { margin: var(--abschnitt) 0 var(--luft); overflow-wrap: anywhere; }
+  .text { max-width: 68ch; overflow-wrap: break-word; }
+  .text { font-size: 1.0625rem; }
+  .text :global(h2) { font-size: 1.25rem; font-weight: 600; margin: 2.4em 0 .6em; }
+  .text :global(p) { margin-bottom: 1em; }
+  .text :global(ul) { list-style: disc; padding-left: 1.2em; margin-bottom: 1em; }
+</style>

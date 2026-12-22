@@ -1,0 +1,17 @@
+---
+import Grund from "../layouts/Grund.astro";
+import Banner from "../komponenten/Banner.astro";
+import Fuss from "../komponenten/Fuss.astro";
+---
+<Grund titel="Seite nicht gefunden | LABEL.31" noindex>
+  <main>
+    <h1 class="riesig titel-2">Diese Nacht hat kein Lineup</h1>
+    <p>Die Seite gibt es nicht oder nicht mehr.</p>
+    <a class="knopf" href="/">Zur Startseite</a>
+  </main>
+  <Fuss />
+  <Banner />
+</Grund>
+<style>
+  main { min-height: 88svh; background: #000; color: #fff; padding: var(--abschnitt) var(--rand); display: grid; align-content: end; justify-items: start; gap: var(--luft); }
+</style>

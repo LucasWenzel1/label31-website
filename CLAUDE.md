@@ -16,6 +16,7 @@ Aufbau und Inhalte: siehe README. Cloudflare baut aus dem Hauptordner, Projekt n
 - Formate sind HomeSession, Face 2 Face, Takeover und Daydrinking. WM26 nur als Zahl nebenbei, Lulu gar nicht.
 - Kein DJ-Booking und keine Crew-Liste. LABEL.31 vermittelt keine DJs, sondern gibt lokalen Artists auf den eigenen Partys eine Bühne.
 - Basis ist reines Schwarz mit echten Clubfotos, Chrom nur im Schriftzug. Farbe kommt vom Flyer, vom Licht in den Fotos und aus den Titeln der Formate.
+- Schriftgrößen und Abstände nur über die Variablen in `src/stile/global.css`: `titel-1` für Bereiche, `titel-2` für Formate und Unterseiten, `titel-3` für Listen, `--abschnitt` und `--luft` für Abstände. Keine Einzelwerte.
 - Titel in Barlow Condensed Black Italic, Text in Poppins.
 - Keine Mini-Labels über Überschriften, keine Monospace-Schrift, keine Laufschriften, keine Pfeile in Buttons, keine Einblend-Animationen beim Scrollen, keine Glows, keine Zähler, keine Karten mit Rahmen.
 
@@ -24,6 +25,8 @@ Aufbau und Inhalte: siehe README. Cloudflare baut aus dem Hauptordner, Projekt n
 - Kein „mehr als nur“, keine Dreierketten, keine Gedankenstriche als Effekt.
 
 ## Technik
+- Termine und Fotos gehören in `/admin`, nicht ins Repo. Die Dateien `termine.ts` und `src/bilder/fotos` sind nur der Startbestand.
+- Alles, was aus `/admin` kommt, vor der Ausgabe mit `sicher()` maskieren und in `pruefe()` prüfen.
 - Kein React und keine Animationsbibliotheken. Erst HTML und CSS, dann wenig eigenes TypeScript.
 - Keine Drittanbieter-Aufrufe im Browser. Tracking nur über Cloudflare Zaraz mit Einwilligung.
 - Kommt ein Dienst dazu oder weg, Datenschutzerklärung mit anpassen.

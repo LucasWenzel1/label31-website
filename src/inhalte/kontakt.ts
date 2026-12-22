@@ -1,5 +1,7 @@
 export const kontakt = {
   mail: "info@labelthirtyone.com",
+  /** Absender für Formular und Anmeldecodes. Eigene Subdomain, damit das normale Postfach unberührt bleibt. */
+  absender: "website@mail.labelthirtyone.com",
   instagram: "https://www.instagram.com/label.thirtyone/",
   betreffs: ["Kooperation", "Presse", "Allgemeine Anfrage"],
 };

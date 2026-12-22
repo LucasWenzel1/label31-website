@@ -1,0 +1,85 @@
+import { termine as startTermine, type Termin } from "../src/inhalte/termine";
+import type { Foto } from "../src/vorlagen/fotos";
+import type { Env } from "./umgebung";
+
+/** Hochgeladene Fotos beginnen mit "u-" und liegen im KV, alle anderen kommen aus dem Repo. */
+export interface FotoEintrag { id: string; alt: string }
+export interface Inhalt { stand: number; termine: Termin[]; fotos: FotoEintrag[] }
+
+const repoFotos = async (env: Env): Promise<Foto[]> =>
+  (await env.ASSETS.fetch("https://assets.local/fotos.json")).json();
+
+export async function ladeInhalt(env: Env): Promise<Inhalt & { bilder: Foto[] }> {
+  const [zeile, repo] = await Promise.all([
+    env.DB.prepare("SELECT json, stand FROM inhalt WHERE id = 1").first<{ json: string; stand: number }>(),
+    repoFotos(env),
+  ]);
+  const inhalt: Inhalt = zeile
+    ? { ...(JSON.parse(zeile.json) as Omit<Inhalt, "stand">), stand: zeile.stand }
+    : { stand: 0, termine: startTermine, fotos: repo.map(({ id, alt }) => ({ id, alt })) };
+  const bilder = inhalt.fotos.flatMap(({ id, alt }) => {
+    if (id.startsWith("u-")) return [{ id, alt, gross: `/foto/${id}/gross`, mittel: `/foto/${id}/mittel`, kachel: `/foto/${id}/kachel` }];
+    const f = repo.find((r) => r.id === id);
+    return f ? [{ ...f, alt }] : [];
+  });
+  return { ...inhalt, bilder };
+}
+
+/** Speichert nur, wenn seit dem Laden niemand anders gespeichert hat. Gibt den neuen Stand zurück oder null. */
+export async function speichereInhalt(env: Env, neu: Inhalt): Promise<number | null> {
+  const json = JSON.stringify({ termine: neu.termine, fotos: neu.fotos });
+  const stand = Math.max(Date.now(), neu.stand + 1);
+  const { meta } = neu.stand === 0
+    ? await env.DB.prepare("INSERT OR IGNORE INTO inhalt (id, json, stand) VALUES (1, ?, ?)").bind(json, stand).run()
+    : await env.DB.prepare("UPDATE inhalt SET json = ?, stand = ? WHERE id = 1 AND stand = ?").bind(json, stand, neu.stand).run();
+  return meta.changes ? stand : null;
+}
+
+export const GROESSEN = ["gross", "mittel", "kachel"] as const;
+
+export async function liefereFoto(pfad: string, env: Env): Promise<Response> {
+  const treffer = /^\/foto\/(u-[a-z0-9]{16})\/(gross|mittel|kachel)$/.exec(pfad);
+  const daten = treffer && (await env.FOTOS.get(`${treffer[1]}/${treffer[2]}`, { type: "stream", cacheTtl: 86400 }));
+  if (!daten) return new Response("Nicht gefunden", { status: 404 });
+  return new Response(daten, {
+    headers: { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff" },
+  });
+}
+
+/** Prüft Eingaben aus dem Pflegebereich. Gibt eine lesbare Fehlermeldung zurück oder den sauberen Inhalt. */
+export function pruefe(roh: unknown): Inhalt | string {
+  const r = roh as Partial<Inhalt> | null;
+  if (!r || typeof r.stand !== "number" || !Array.isArray(r.termine) || !Array.isArray(r.fotos)) return "Die Daten sind unvollständig. Lade die Seite neu.";
+  if (r.termine.length > 50 || r.fotos.length > 60) return "Höchstens 50 Termine und 60 Fotos.";
+  const text = (w: unknown, max: number) => (typeof w === "string" ? w.trim().slice(0, max) : "");
+  const termine: Termin[] = [];
+  for (const t of r.termine as Partial<Termin>[]) {
+    const name = text(t.name, 80);
+    if (!name) return "Bei einem Termin fehlt der Name.";
+    const gross = (Array.isArray(t.gross) ? t.gross : []).map((z) => text(z, 14)).filter(Boolean).slice(0, 3);
+    if (!gross.length) return `${name}: Es fehlt der große Titel.`;
+    const datum = text(t.datum, 10);
+    if (!/^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(datum)) return `${name}: Das Datum fehlt.`;
+    const einlass = text(t.einlass, 5);
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(einlass)) return `${name}: Die Uhrzeit fehlt.`;
+    const tickets = text(t.tickets, 500);
+    if (!/^https:\/\/[^\s"<>]+$/.test(tickets)) return `${name}: Der Ticket-Link muss mit https:// beginnen.`;
+    const farben = (Array.isArray(t.farben) ? t.farben : []).map((f) => text(f, 7));
+    if (farben.length !== 2 || !farben.every((f) => /^#[0-9a-f]{6}$/i.test(f))) return `${name}: Bitte zwei Farben wählen.`;
+    termine.push({
+      name, gross, datum, einlass, tickets,
+      ort: text(t.ort, 80) || "Darmstadt",
+      info: text(t.info, 200),
+      zusatz: text(t.zusatz, 20) || undefined,
+      ausverkauft: t.ausverkauft === true || undefined,
+      farben: farben as [string, string],
+    });
+  }
+  const fotos: FotoEintrag[] = [];
+  for (const f of r.fotos as Partial<FotoEintrag>[]) {
+    const id = text(f.id, 60);
+    if (!/^[a-z0-9-]+$/.test(id) || fotos.some((x) => x.id === id)) return "Ein Foto konnte nicht zugeordnet werden. Lade die Seite neu.";
+    fotos.push({ id, alt: text(f.alt, 160) || "Foto von einer LABEL.31-Party" });
+  }
+  return { stand: r.stand, termine, fotos };
+}

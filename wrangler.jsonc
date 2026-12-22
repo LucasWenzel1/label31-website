@@ -10,17 +10,23 @@
     "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page",
-    // Nur Startseite und Formular laufen durch den Worker, alles andere kommt direkt aus dem Cache.
-    "run_worker_first": ["/", "/api/*"]
+    // Nur Startseite, Formular, Pflegebereich und hochgeladene Fotos laufen durch den Worker.
+    "run_worker_first": ["/", "/api/*", "/foto/*"]
   },
+  // Termine, Fotoliste und Anmeldungen. Tabellen: datenbank/schema.sql
+  "d1_databases": [{ "binding": "DB", "database_name": "label31", "database_id": "550d7cc3-8697-42b1-84d6-f85d787876f0" }],
+  // Über /admin hochgeladene Fotos
+  "kv_namespaces": [{ "binding": "FOTOS", "id": "9f5daa005b0745a2be3118ee52e6344f" }],
   // Kontaktformular: Versand über Cloudflare Email Service, kein Drittanbieter.
   "send_email": [{ "name": "EMAIL" }],
   // Höchstens 3 Nachrichten pro Minute und IP.
   "ratelimits": [
     { "name": "FORMULAR_LIMIT", "namespace_id": "3101", "simple": { "limit": 3, "period": 60 } }
   ],
-  // Vorschau für jeden Branch
+  // Vorschau für jeden Branch, mit eigenen Daten: Änderungen dort landen nicht auf der echten Seite.
   "previews": {
+    "d1_databases": [{ "binding": "DB", "database_name": "label31-vorschau", "database_id": "77ab0fef-3806-464b-9227-bb2d94edb05d" }],
+    "kv_namespaces": [{ "binding": "FOTOS", "id": "2aed0c7329464501a5f13bfca468c62d" }],
     "send_email": [{ "name": "EMAIL" }],
     "ratelimits": [
       { "name": "FORMULAR_LIMIT", "namespace_id": "3102", "simple": { "limit": 3, "period": 60 } }

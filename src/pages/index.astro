@@ -10,33 +10,15 @@ import { termine } from "../inhalte/termine";
 import { formate } from "../inhalte/formate";
 import { partner } from "../inhalte/partner";
 import { kontakt } from "../inhalte/kontakt";
-import { berlin, ende } from "../inhalte/zeit";
+import { terminTeile } from "../vorlagen/termine";
 
-const kommend = termine
-  .map((t) => ({
-    ...t,
-    bis: ende(t.datum).getTime(),
-    beginn: berlin(t.datum, t.einlass).toISOString(),
-    tag: new Intl.DateTimeFormat("de-DE", { weekday: "long", timeZone: "UTC" }).format(new Date(t.datum)),
-    kurz: t.datum.slice(8, 10) + "." + t.datum.slice(5, 7) + ".",
-    laenge: Math.max(...t.gross.map((z) => z.length)),
-  }))
-  .filter((t) => t.bis > Date.now())
-  .sort((a, b) => a.datum.localeCompare(b.datum));
+// Stand vom Build. Der Worker ersetzt Termine und Fotos bei jedem Aufruf durch die aktuellen.
+const t = terminTeile(termine);
 ---
 <Grund titel="LABEL.31 | Elektronische Partys in Darmstadt">
   <Fragment slot="head">
     <link rel="preload" as="image" href="/media/hero-poster.webp" fetchpriority="high" media="(max-width: 899px)" />
-    {kommend.map((t) => (
-      <script is:inline type="application/ld+json" data-bis={t.bis} set:html={JSON.stringify({
-        "@context": "https://schema.org", "@type": "MusicEvent",
-        name: t.name, startDate: t.beginn, description: t.info,
-        eventStatus: "https://schema.org/EventScheduled",
-        location: { "@type": "Place", name: t.ort, address: { "@type": "PostalAddress", addressLocality: "Darmstadt", addressCountry: "DE" } },
-        organizer: { "@type": "Organization", name: "LABEL.31", url: "https://labelthirtyone.com/", sameAs: [kontakt.instagram] },
-        offers: { "@type": "Offer", url: t.tickets, availability: t.ausverkauft ? "https://schema.org/SoldOut" : "https://schema.org/InStock" },
-      })} />
-    ))}
+    <script is:inline type="application/ld+json" id="termindaten" set:html={t.daten} />
   </Fragment>
   <Kopf />
   <main>
@@ -45,35 +27,9 @@ const kommend = termine
       <video data-schleife muted loop playsinline preload="none" poster="/media/hero-poster.webp" aria-hidden="true">
         <source src="/media/hero-aftermovie.mp4" type="video/mp4" />
       </video>
-      {kommend.map((t) => (
-        <article class="held" data-bis={t.bis} style={`--a:${t.farben[0]};--b:${t.farben[1]};--z:${t.laenge}`}>
-          <h1 class="riesig" aria-label={t.name}>
-            {t.gross.map((z) => <span>{z}</span>)}
-            {t.zusatz && <em>{t.zusatz}</em>}
-          </h1>
-          <div class="daten">
-            <p class="wann"><time datetime={t.beginn}>{t.tag}, {t.kurz}</time> ab {t.einlass.replace(":00", "")} Uhr</p>
-            <p>{t.info}</p>
-          </div>
-          {t.ausverkauft
-            ? <p class="knopf">Ausverkauft</p>
-            : <a class="knopf" href={t.tickets}>Tickets kaufen</a>}
-        </article>
-      ))}
-      <article class="held leer">
-        <h1 class="riesig"><span>We craft</span><span>experience</span></h1>
-        <div class="daten"><p>Elektronische Partys aus Darmstadt. Der nächste Termin steht zuerst auf Instagram.</p></div>
-        <a class="knopf" href={kontakt.instagram}>Auf Instagram folgen</a>
-      </article>
+      <div id="held" set:html={t.held} />
     </section>
-
-    <ul class="danach" aria-label="Weitere Termine">
-      {kommend.map((t) => (
-        <li data-bis={t.bis} style={`--a:${t.farben[0]}`}>
-          <a href={t.tickets}><span class="riesig">{t.kurz}</span><span><strong>{t.name}</strong><br />{t.ort}, ab {t.einlass} Uhr</span></a>
-        </li>
-      ))}
-    </ul>
+    <ul id="danach" class="danach" aria-label="Weitere Termine" set:html={t.danach} />
 
     <Discokugel />
 
@@ -86,18 +42,18 @@ const kommend = termine
     </section>
 
     <section id="partner" class="partner">
-      <h2 class="riesig">Mach was mit uns</h2>
+      <h2 class="riesig titel-1">Mach was mit uns</h2>
       <p>Du hast einen Club, eine leere Halle oder eine Marke, die zu uns passt? Wir bringen Line-up, Produktion und unsere Community mit. Zu unseren WM-Abenden im Sommer 2026 kamen über 1.000 Leute.</p>
       <a class="knopf" href="#kontakt" data-betreff="Kooperation">Kooperation anfragen</a>
       <h3>Schon gemacht mit</h3>
       <ul>
-        {partner.map((p) => <li><span class="riesig">{p.name}</span><span>{p.was}</span></li>)}
+        {partner.map((p) => <li><span class="riesig titel-3">{p.name}</span><span>{p.was}</span></li>)}
       </ul>
     </section>
 
     <section id="kontakt" class="kontakt">
       <div>
-        <h2 class="riesig">Schreib uns</h2>
+        <h2 class="riesig titel-1">Schreib uns</h2>
         <p>Oder per Mail an <a href={`mailto:${kontakt.mail}`}>{kontakt.mail}</a>.</p>
       </div>
       <form id="formular" action="/api/kontakt" method="post">
@@ -115,11 +71,7 @@ const kommend = termine
   </main>
   <Fuss />
 
-  <div id="leiste" inert>
-    {kommend.filter((t) => !t.ausverkauft).map((t) => (
-      <a data-bis={t.bis} href={t.tickets} style={`--a:${t.farben[0]}`}><span>{t.kurz} {t.name}</span><strong>Tickets</strong></a>
-    ))}
-  </div>
+  <div id="leiste" inert set:html={t.leiste} />
 </Grund>
 
 <script>
@@ -174,67 +126,59 @@ const kommend = termine
   });
 </script>
 
-<style>
+<style is:global>
   .buehne { position: relative; height: 100vh; height: 100svh; min-height: 540px; overflow: hidden; background: #000; }
-  .buehne video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .buehne :global(.breitbild) { display: none; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .buehne video, .breitbild { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .breitbild { display: none; }
   .buehne::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgb(0 0 0 / .55), transparent 22%, transparent 36%, rgb(0 0 0 / .88) 82%); }
-  .held { position: absolute; z-index: 1; inset: auto 0 0; padding: 0 var(--rand) calc(20px + env(safe-area-inset-bottom)); --knopf: var(--a, #fff); }
-  .held ~ .held { display: none; }
+  .held { position: absolute; z-index: 1; inset: auto 0 0; padding: 0 var(--rand) calc(20px + env(safe-area-inset-bottom)); --knopf: var(--a, #fff); --knopf-schrift: var(--a-schrift, #000); }
   .held h1 span { display: block; font-size: min(38vw, 21svh, calc(92vw / (var(--z, 10) * .43))); }
   .held em { display: block; color: var(--a); font-size: min(17vw, 10svh); margin-top: .1em; }
   .daten { margin: 16px 0 18px; }
-  .wann { display: table; background: var(--b); color: #000; border-radius: 99px; padding: 7px 18px; margin-bottom: 12px; font-weight: 600; }
-  .daten p:last-child { max-width: 34ch; }
+  .daten p:last-child { max-width: var(--zeile); }
+  .wann { display: table; background: var(--b); color: var(--b-schrift); border-radius: 99px; padding: 7px 18px; margin-bottom: 12px; font-weight: 600; }
   .held .knopf { width: 100%; }
 
   .danach li { border-bottom: 1px solid #444; }
-  .danach li:first-child { display: none; }
   .danach a { display: flex; align-items: center; gap: 20px; padding: 18px var(--rand); text-decoration: none; }
-  .danach .riesig { font-size: 3.4rem; color: var(--a); }
+  .danach .riesig { font-size: var(--titel-3); color: var(--a); min-width: 2.4em; }
 
-  .wir { background: #000; padding: 40px var(--rand) 110px; }
-  .wir p { font-size: clamp(1.45rem, 3.6vw, 3.4rem); line-height: 1.3; max-width: 26ch; text-wrap: pretty; }
+  .wir { background: #000; padding: var(--abschnitt) var(--rand); }
+  .wir p { font-size: var(--text-gross); line-height: 1.3; max-width: 26ch; text-wrap: pretty; }
 
-  .partner { position: relative; background: var(--silber); color: #000; padding: 72px var(--rand) 80px; --knopf: #000; --knopf-schrift: #fff; }
-  .partner h2 { font-size: min(27vw, 17rem); }
-  .partner > p { max-width: 38ch; font-size: 1.15rem; margin: 24px 0; }
-  .partner h3 { font-size: 1.0625rem; font-weight: 600; margin: 56px 0 12px; }
+  .partner { position: relative; background: var(--silber); color: #000; padding: var(--abschnitt) var(--rand); --knopf: #000; --knopf-schrift: #fff; }
+  .partner > p { max-width: var(--zeile); margin: var(--luft) 0; }
+  .partner h3 { font-size: var(--text); font-weight: 600; margin: calc(var(--luft) * 2) 0 12px; }
   .partner li { padding: 12px 0; border-top: 2px solid #000; display: grid; gap: 4px; }
-  .partner li .riesig { font-size: clamp(2.6rem, 6vw, 5.4rem); line-height: .95; }
 
-  .kontakt { background: #000; padding: 80px var(--rand) 72px; display: grid; gap: 40px; }
-  .kontakt h2 { font-size: min(33vw, 17rem); margin-bottom: 20px; }
-  form { display: grid; gap: 18px; align-content: start; }
-  label { display: grid; gap: 6px; font-weight: 600; }
-  input, select, textarea { width: 100%; min-height: 52px; padding: 12px 14px; border: 0; border-radius: 0; background: #fff; color: #000; font-weight: 400; font-size: 1.0625rem; }
-  textarea { resize: vertical; }
-  .falle { position: absolute; left: -9999px; }
-  form p:empty { display: none; }
-  button:disabled { opacity: .6; }
+  .kontakt { background: #000; padding: var(--abschnitt) var(--rand); display: grid; gap: calc(var(--luft) * 1.5); }
+  .kontakt h2 { margin-bottom: var(--luft); }
+  .kontakt form { display: grid; gap: 18px; align-content: start; }
+  .kontakt label { display: grid; gap: 6px; font-weight: 600; }
+  .kontakt :is(input, select, textarea) { width: 100%; min-height: 52px; padding: 12px 14px; border: 0; border-radius: 0; background: #fff; color: #000; font-weight: 400; }
+  .kontakt textarea { resize: vertical; }
+  .kontakt .falle { position: absolute; left: -9999px; }
+  .kontakt form p:empty { display: none; }
+  .kontakt button:disabled { opacity: .6; }
 
   #leiste { position: fixed; z-index: 9; inset: auto 0 0; transition: transform .25s; }
   #leiste[inert] { transform: translateY(calc(100% + 30px)); }
-  #leiste a { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 58px; padding: 0 var(--rand) env(safe-area-inset-bottom); background: var(--a); color: #000; text-decoration: none; }
-  #leiste a ~ a { display: none; }
+  #leiste a { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 58px; padding: 0 var(--rand) env(safe-area-inset-bottom); background: var(--a); color: var(--a-schrift); text-decoration: none; }
 
   @media (min-width: 900px) {
-    .held { padding-bottom: 40px; display: grid; grid-template-columns: 1fr auto; column-gap: 40px; align-items: end; }
-    .held ~ .held { display: none; }
+    .held { padding-bottom: 40px; display: grid; grid-template-columns: 1fr minmax(300px, auto); column-gap: 40px; align-items: end; }
     .buehne video { display: none; }
-    .buehne :global(.breitbild) { display: block; }
+    .breitbild { display: block; }
     .held h1 { grid-row: 1 / 3; }
-    .held h1 span { font-size: min(17vw, 31svh); }
+    .held h1 span { font-size: min(17vw, 31svh, calc(64vw / (var(--z, 10) * .43))); }
     .held em { font-size: min(8vw, 14svh); }
-    .daten { font-size: 1.2rem; max-width: 30ch; }
+    .daten { max-width: 32ch; }
     .buehne::after { background: linear-gradient(rgb(0 0 0 / .55), transparent 25%, rgb(0 0 0 / .8)); }
-    .partner { display: grid; grid-template-columns: 1fr 1fr; column-gap: 5vw; padding-top: 110px; }
+    .partner { display: grid; grid-template-columns: 1fr 1fr; column-gap: 5vw; align-content: start; }
     .partner h2, .partner > p, .partner .knopf { grid-column: 1; justify-self: start; }
-    .partner h2 { font-size: 13vw; }
     .partner h3 { grid-area: 1 / 2; margin: 0; }
-    .partner ul { grid-area: 1 / 2 / 5; margin-top: 40px; }
-    .kontakt { grid-template-columns: 1fr 1fr; gap: 5vw; padding-top: 110px; }
-    .kontakt h2 { font-size: 13vw; }
+    .partner ul { grid-area: 1 / 2 / 5; margin-top: 44px; }
+    .kontakt { grid-template-columns: 1fr 1fr; column-gap: 5vw; }
     #leiste { inset: auto var(--rand) 24px auto; }
   }
   @media (prefers-reduced-motion: reduce) { #leiste { transition: none; } }

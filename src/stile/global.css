@@ -6,12 +6,25 @@
   --silber: #D1D3D4;
   --grau: #9CA3AF;
   --rand: clamp(16px, 3vw, 44px);
+  /* Einheitliches Maß für alle Bereiche: hier ändern, nicht in den Komponenten */
+  --titel-1: 25vw;                /* Überschrift eines Bereichs */
+  --titel-2: 18.5vw;              /* Name eines Formats, Titel der Unterseiten */
+  --titel-3: 2.75rem;             /* Einträge in Listen */
+  --text: 1.0625rem;
+  --text-gross: 1.5rem;           /* der eine Satz über uns */
+  --abschnitt: 88px;              /* Abstand oben und unten in jedem Bereich */
+  --luft: 24px;                   /* zwischen Überschrift, Text und Button */
+  --zeile: 36ch;                  /* Textbreite */
   --titel: "Barlow Condensed", Impact, "Arial Narrow", sans-serif;
+}
+
+@media (min-width: 900px) {
+  :root { --titel-1: min(12.5vw, 15rem); --titel-2: min(12.5vw, 15rem); --titel-3: 4.25rem; --text: 1.1875rem; --text-gross: 2.6rem; --abschnitt: 128px; --luft: 32px; }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
 html { background: #000; color: #fff; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-body { margin: 0; font: 400 1.0625rem/1.5 Poppins, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+body { margin: 0; font: 400 var(--text)/1.5 Poppins, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
 h1, h2, h3, p, ul, dl, figure { margin: 0; padding: 0; }
 ul { list-style: none; }
 img, video, canvas, svg { display: block; max-width: 100%; }
@@ -29,6 +42,10 @@ button { cursor: pointer; }
   line-height: .84;
   letter-spacing: -.02em;
 }
+
+.titel-1 { font-size: var(--titel-1); }
+.titel-2 { font-size: var(--titel-2); }
+.titel-3 { font-size: var(--titel-3); line-height: .95; }
 
 .knopf {
   display: inline-flex; align-items: center; justify-content: center;

@@ -2,23 +2,29 @@
 
 Astro-Seite auf Cloudflare Workers. Jeder Push auf `main` geht automatisch live, jeder andere Branch wird vorher als Pull Request geprüft.
 
-## Inhalte ändern
+## Termine und Fotos ändern
+
+Auf der Website `/admin` öffnen, Code aus dem Postfach `info@labelthirtyone.com` eingeben, ändern, speichern. Das geht am Handy und ist sofort live, ohne GitHub.
+
+- Der nächste Termin steht automatisch groß auf der Startseite, vergangene verschwinden am Morgen danach um 8 Uhr.
+- Neue Fotos landen vorn auf der Discokugel. Sie werden beim Hochladen verkleinert, Standortdaten fallen weg.
+- Eine Vorschau (Pull Request) hat eigene Daten. Was dort gespeichert wird, erscheint nicht auf der echten Seite.
+
+## Alles andere
 
 | Was | Wo |
 | --- | --- |
-| Termine | `src/inhalte/termine.ts` |
 | Formate | `src/inhalte/formate.ts` |
 | Partner | `src/inhalte/partner.ts` |
-| Fotos auf der Discokugel | JPG in `src/bilder/fotos/` legen (höchstens 16), Beschreibung in `src/inhalte/fotos.ts` |
-
-Bilder werden beim Build verkleinert und umgewandelt. Ein JPG mit etwa 1600 px reicht.
-Vorbei gegangene Termine nimmt der Worker selbst von der Seite, am nächsten Morgen um 8 Uhr.
+| Schriftgrößen und Abstände | oben in `src/stile/global.css` |
+| Rechtstexte | `src/pages/impressum.astro`, `src/pages/datenschutz.astro` |
 
 ## Aufbau
 
 - `src/`: die Seite, wird als fertiges HTML gebaut
-- `worker/index.ts`: läuft bei Cloudflare, filtert Termine und verschickt das Kontaktformular
-- `wrangler.jsonc`: Cloudflare-Einstellungen
+- `src/vorlagen/`: HTML für Termine und Fotos, genutzt vom Build und vom Worker
+- `worker/`: läuft bei Cloudflare, setzt aktuelle Inhalte ein, verschickt das Formular, betreibt `/admin`
+- `wrangler.jsonc`: Cloudflare-Einstellungen. Termine und Anmeldungen liegen in D1 (Tabellen: `datenbank/schema.sql`), Fotos in KV
 - `src/skripte/discokugel.ts`: die Kugel, WebGL ohne Bibliothek
 
 ## Lokal starten
@@ -26,11 +32,11 @@ Vorbei gegangene Termine nimmt der Worker selbst von der Seite, am nächsten Mor
 ```bash
 npm install
 npm run dev      # nur die Seite
+npx wrangler d1 execute label31 --local --file datenbank/schema.sql  # einmalig
 npm run preview  # mit Worker, wie bei Cloudflare
 ```
 
-## Kontaktformular
+## Mails
 
-Versand über Cloudflare Email Service von `website@labelthirtyone.com` an `info@labelthirtyone.com`.
-Dafür muss die Domain unter Compute > Email Service > Email Sending eingerichtet und die Zieladresse bestätigt sein.
-Bis dahin bietet das Formular an, die Nachricht per Mail-App zu schicken.
+Formular und Anmeldecodes gehen über Cloudflare Email Service von `website@mail.labelthirtyone.com` an `info@labelthirtyone.com`.
+Die eigene Subdomain hält das normale Postfach (Microsoft 365) aus der Sache raus. Die Zieladresse muss bei Cloudflare bestätigt sein.

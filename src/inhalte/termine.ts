@@ -16,12 +16,7 @@ export interface Termin {
   farben: [string, string];
 }
 
-/**
- * Neuer Termin: Block kopieren, ausfüllen, speichern.
- * Der nächste Termin steht immer groß ganz oben, alle weiteren darunter.
- * Vorbei? Der Worker nimmt den Termin um 8 Uhr am nächsten Morgen von der Seite,
- * dann rückt der nächste nach. Der Eintrag hier kann danach gelöscht werden.
- */
+/** Startbestand. Gepflegt werden die Termine über /admin, sobald dort einmal gespeichert wurde, gilt nur noch das. */
 export const termine: Termin[] = [
   {
     name: "HomeSession Vol. 5",

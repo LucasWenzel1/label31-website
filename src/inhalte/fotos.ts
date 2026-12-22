@@ -1,6 +1,8 @@
 import type { ImageMetadata } from "astro";
+import { getImage } from "astro:assets";
+import type { Foto } from "../vorlagen/fotos";
 
-/** Alle Fotos aus src/bilder/fotos landen automatisch auf der Discokugel, sortiert nach Dateiname (höchstens 16). */
+/** Startbestand der Discokugel. Neue Fotos kommen über /admin dazu, nicht hier. */
 const dateien = import.meta.glob<{ default: ImageMetadata }>("../bilder/fotos/*.jpg", { eager: true });
 
 const alt: Record<string, string> = {
@@ -22,10 +24,18 @@ const alt: Record<string, string> = {
   "strasse-abend": "Volle Straße in der Abendsonne",
 };
 
-export const fotos = Object.entries(dateien)
-  .sort(([a], [b]) => a.localeCompare(b))
-  .map(([pfad, modul]) => {
-    const name = pfad.split("/").pop()!.replace(/^\d+-|\.jpg$/g, "");
-    return { bild: modul.default, alt: alt[name] ?? "Foto von einer LABEL.31-Party" };
-  })
-  .slice(0, 16);
+export const startFotos = (): Promise<Foto[]> =>
+  Promise.all(
+    Object.entries(dateien)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(async ([pfad, modul]) => {
+        const id = pfad.split("/").pop()!.replace(/^\d+-|\.jpg$/g, "");
+        const src = modul.default;
+        const [gross, mittel, kachel] = await Promise.all([
+          getImage({ src, width: Math.round(Math.min(1, 1600 / src.height, 1600 / src.width) * src.width), format: "webp", quality: 70 }),
+          getImage({ src, width: 640, format: "webp", quality: 62 }),
+          getImage({ src, width: 256, height: 256, fit: "cover", format: "webp", quality: 60 }),
+        ]);
+        return { id, alt: alt[id] ?? "Foto von einer LABEL.31-Party", gross: gross.src, mittel: mittel.src, kachel: kachel.src };
+      }),
+  );

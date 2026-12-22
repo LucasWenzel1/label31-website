@@ -1,0 +1,106 @@
+---
+import Grund from "../layouts/Grund.astro";
+import Schriftzug from "../komponenten/Schriftzug.astro";
+---
+<Grund titel="Pflegebereich | LABEL.31" noindex>
+  <main id="pflege">
+    <header>
+      <a href="/" aria-label="Zur Website"><Schriftzug /></a>
+      <button type="button" class="link" id="abmelden" hidden>Abmelden</button>
+    </header>
+
+    <section id="anmeldung" hidden>
+      <h1>Anmelden</h1>
+      <form id="code-holen">
+        <p>Du bekommst einen Code an info@labelthirtyone.com.</p>
+        <button class="knopf">Code schicken</button>
+      </form>
+      <form id="code-eingeben" hidden>
+        <label>Code aus der Mail<input name="code" autocomplete="one-time-code" autocapitalize="none" spellcheck="false" required /></label>
+        <button class="knopf">Anmelden</button>
+      </form>
+    </section>
+
+    <div id="bereich" hidden>
+      <section>
+        <div class="kopf"><h1>Termine</h1><button type="button" class="knopf klein" id="termin-neu">Neuer Termin</button></div>
+        <p>Der nächste Termin steht automatisch groß auf der Startseite. Vergangene verschwinden am Morgen danach um 8 Uhr.</p>
+        <div id="termine"></div>
+      </section>
+      <section>
+        <div class="kopf"><h1>Fotos</h1><label class="knopf klein">Fotos hochladen<input type="file" id="foto-wahl" accept="image/*" multiple hidden /></label></div>
+        <p>Die ersten 16 Fotos sind auf der Discokugel, die weiteren in der Liste darunter. Neue kommen nach vorn.</p>
+        <ul id="fotos"></ul>
+      </section>
+    </div>
+    <div id="fuss" hidden>
+      <span id="stand" role="status"></span>
+      <button type="button" class="knopf" id="speichern">Speichern</button>
+    </div>
+    <p id="meldung" role="alert"></p>
+  </main>
+
+  <template id="termin-vorlage">
+    <details class="termin">
+      <summary><span class="uebersicht"></span></summary>
+      <div class="felder">
+        <label>Name<input data-feld="name" maxlength="80" placeholder="HomeSession Vol. 6" /></label>
+        <label>Großer Titel, eine Zeile pro Wort<textarea data-feld="gross" rows="2" placeholder={"Home\nSession"}></textarea></label>
+        <label>Zusatz unter dem Titel (optional)<input data-feld="zusatz" maxlength="20" placeholder="Vol. 6" /></label>
+        <div class="paar">
+          <label>Datum<input data-feld="datum" type="date" /></label>
+          <label>Beginn<input data-feld="einlass" type="time" /></label>
+        </div>
+        <label>Ort<input data-feld="ort" maxlength="80" /></label>
+        <label>Kurze Info<textarea data-feld="info" rows="3" maxlength="200"></textarea></label>
+        <label>Ticket-Link<input data-feld="tickets" type="url" inputmode="url" placeholder="https://" /></label>
+        <div class="paar">
+          <label>Flyerfarbe kräftig<input data-feld="farbe0" type="color" /></label>
+          <label>Flyerfarbe hell<input data-feld="farbe1" type="color" /></label>
+        </div>
+        <label class="haken"><input data-feld="ausverkauft" type="checkbox" />Ausverkauft</label>
+        <button type="button" class="link loeschen">Termin löschen</button>
+      </div>
+    </details>
+  </template>
+</Grund>
+<script>import "../skripte/admin";</script>
+<style is:global>
+  #pflege { max-width: 860px; margin: 0 auto; padding: 14px var(--rand) 120px; font-size: 1.0625rem; }
+  #pflege header { display: flex; justify-content: space-between; align-items: center; min-height: 52px; }
+  #pflege header a { width: 168px; }
+  #pflege section { margin-top: 48px; }
+  #pflege h1 { font-size: 1.75rem; font-weight: 600; line-height: 1.2; }
+  #pflege section > p, #code-holen p { margin: 8px 0 20px; max-width: 58ch; }
+  #pflege .kopf { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; }
+  #pflege .klein { min-height: 48px; padding: 0 18px; cursor: pointer; }
+  #pflege .link { background: none; border: 0; padding: 0; min-height: 48px; text-decoration: underline; text-underline-offset: .2em; }
+  #pflege label:not(.knopf, .haken) { display: grid; gap: 6px; font-weight: 600; }
+  #pflege :is(input:not([type=checkbox], [type=color]), textarea) { width: 100%; min-height: 50px; padding: 11px 13px; border: 0; border-radius: 0; background: #fff; color: #000; font-weight: 400; }
+  #pflege input[type=color] { width: 100%; height: 50px; padding: 0; border: 2px solid #fff; background: none; }
+  #code-eingeben { display: grid; gap: 16px; margin-top: 24px; max-width: 340px; }
+  #code-eingeben[hidden] { display: none; }
+  .termin { border-top: 1px solid #555; }
+  .termin:last-child { border-bottom: 1px solid #555; }
+  .termin summary { min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; font-weight: 600; list-style: none; }
+  .termin summary::-webkit-details-marker { display: none; }
+  .termin summary::after { content: "Bearbeiten"; font-weight: 400; text-decoration: underline; text-underline-offset: .2em; }
+  .termin[open] summary::after { content: "Zuklappen"; }
+  .felder { display: grid; gap: 18px; padding: 8px 0 20px; }
+  .paar { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .paar > * { min-width: 0; }
+  #pflege .haken { font-weight: 600; display: flex; align-items: center; gap: 12px; min-height: 48px; }
+  .haken input { width: 24px; height: 24px; accent-color: #fff; }
+  .loeschen { justify-self: start; }
+  #fotos { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 20px 12px; }
+  #fotos img { width: 100%; aspect-ratio: 1; object-fit: cover; }
+  #fotos input { margin-top: 6px; font-size: 1rem; }
+  #fotos div { display: flex; justify-content: space-between; }
+  #fotos .link { font-size: .95rem; }
+  #fotos button:disabled { visibility: hidden; }
+  #fuss { position: fixed; inset: auto 0 0; background: #fff; color: #000; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px var(--rand) calc(10px + env(safe-area-inset-bottom)); --knopf: #000; --knopf-schrift: #fff; }
+  #fuss[hidden] { display: none; }
+  #meldung { position: fixed; inset: 0 0 auto; background: #FFD0DE; color: #000; padding: 16px var(--rand); font-weight: 600; }
+  #meldung:empty { display: none; }
+  #pflege button:disabled { opacity: .5; }
+</style>

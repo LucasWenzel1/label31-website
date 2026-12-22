@@ -25,6 +25,7 @@
   ],
   // Vorschau für jeden Branch, mit eigenen Daten: Änderungen dort landen nicht auf der echten Seite.
   "previews": {
+    "vars": { "BEISPIELE": "1" },
     "d1_databases": [{ "binding": "DB", "database_name": "label31-vorschau", "database_id": "77ab0fef-3806-464b-9227-bb2d94edb05d" }],
     "kv_namespaces": [{ "binding": "FOTOS", "id": "2aed0c7329464501a5f13bfca468c62d" }],
     "send_email": [{ "name": "EMAIL" }],

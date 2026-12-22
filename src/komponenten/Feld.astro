@@ -9,7 +9,7 @@ const { format: f } = Astro.props;
     <h3 class="riesig titel-2">{f.name}</h3>
     <p>{f.text}</p>
   </div>
-  <Image class="bild" src={f.bild} alt={f.alt} widths={[960, 1600, 2200]} sizes="(min-width: 900px) 60vw, 110vw" quality={62} />
+  <Image class="bild" src={f.bild} alt={f.alt} widths={[960, 1600, 2200]} sizes="(min-width: 900px) 62vw, 110vw" quality={62} />
 </article>
 <style>
   /* Die nächste Fläche schiebt sich von unten drüber. Titel und Text stehen deshalb oben: Dort sind sie am längsten zu sehen. */
@@ -20,10 +20,12 @@ const { format: f } = Astro.props;
   p { max-width: var(--zeile); margin-top: 12px; }
   .bild { width: 100%; height: 100%; object-fit: cover; object-position: var(--ausschnitt); }
   @media (min-width: 900px) {
-    .feld { grid-template: 100% / 40% 60%; }
-    .worte { position: relative; z-index: 1; padding-top: 56px; }
-    p { max-width: 27ch; margin-top: 20px; }
-    .bild { object-position: var(--ausschnitt-breit); mask-image: linear-gradient(90deg, transparent, #000 38%); }
+    /* Titel über die ganze Breite, darunter Text links und Foto rechts bis an den Rand */
+    .feld { grid-template: auto minmax(0, 1fr) / 38% 62%; }
+    .worte { display: contents; }
+    h3 { grid-column: 1 / 3; padding: 44px var(--rand) 36px; }
+    p { grid-area: 2 / 1; max-width: 22ch; margin: 0; padding-left: calc(var(--rand) + var(--einzug)); box-sizing: content-box; font-size: calc(var(--text) * 1.2); line-height: 1.4; }
+    .bild { grid-area: 2 / 2; object-position: var(--ausschnitt-breit); }
   }
   @media (max-height: 479px) { .feld { position: relative; margin-bottom: 0; } }
 </style>

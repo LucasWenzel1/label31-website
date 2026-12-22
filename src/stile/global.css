@@ -11,15 +11,16 @@
   --titel-2: 18.5vw;              /* Name eines Formats, Titel der Unterseiten */
   --titel-3: 2.75rem;             /* Einträge in Listen */
   --text: 1.0625rem;
-  --text-gross: 1.5rem;           /* der eine Satz über uns */
+  --satz: 13.4vw;                 /* der Satz über uns */
   --abschnitt: 88px;              /* Abstand oben und unten in jedem Bereich */
   --luft: 24px;                   /* zwischen Überschrift, Text und Button */
   --zeile: 36ch;                  /* Textbreite */
+  --einzug: 0px;                  /* Text unter einer Überschrift, am Desktop eingerückt */
   --titel: "Barlow Condensed", Impact, "Arial Narrow", sans-serif;
 }
 
 @media (min-width: 900px) {
-  :root { --titel-1: min(12.5vw, 15rem); --titel-2: min(12.5vw, 15rem); --titel-3: 4.25rem; --text: 1.1875rem; --text-gross: 2.6rem; --abschnitt: 128px; --luft: 32px; }
+  :root { --rand: 5vw; --einzug: 6vw; --titel-1: min(12.5vw, 15rem, 23svh); --titel-2: min(16vw, 33svh); --titel-3: 4.25rem; --text: clamp(1.125rem, 1.35vw, 1.75rem); --satz: min(8.6vw, 14.6svh); --abschnitt: 128px; --luft: 32px; }
 }
 
 *, *::before, *::after { box-sizing: border-box; }

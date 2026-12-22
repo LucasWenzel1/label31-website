@@ -1,0 +1,14 @@
+---
+// Der Satz über uns. Dahinter landen Partyfotos: am Desktop mit der Maus, am Handy beim Scrollen.
+---
+<section id="wir" class="wir">
+  <div class="wurf" aria-hidden="true"></div>
+  <p class="riesig">LABEL.31 ist ein Kollektiv aus Darmstadt. Wir organisieren unsere Partys selbst und geben dabei vor allem Artists aus der Region eine Bühne.</p>
+</section>
+<script>import "../skripte/wurf";</script>
+<style is:global>
+  .wir { position: relative; overflow: hidden; background: #000; min-height: 100vh; min-height: 100svh; display: grid; align-items: center; padding: 64px var(--rand); }
+  .wir p { position: relative; z-index: 1; font-size: var(--satz); line-height: .92; pointer-events: none; }
+  .wurf { position: absolute; inset: 0; overflow: hidden; }
+  .wurf img { position: absolute; width: clamp(190px, 27vw, 430px); height: auto; filter: brightness(.62); }
+</style>

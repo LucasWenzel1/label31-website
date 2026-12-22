@@ -12,7 +12,9 @@ Aufbau und Inhalte: siehe README. Cloudflare baut aus dem Hauptordner, Projekt n
 ## Gestaltung (Instagram, aktuelle Flyer, Branding-Deck)
 - Rund 80 % der mobilen Besucher kommen aus dem Instagram-Browser. Immer bei 390 x 664 px prüfen, nichts verwenden, was dort nicht sicher läuft.
 - Die nächste Party ist der erste Bildschirm, in den zwei Farben ihres Flyers. Danach bleibt sie als Ticket-Leiste unten.
-- Reihenfolge: nächste Party, Community (Discokugel), wer wir sind, Formate, Partner, Kontakt. Die Crew bleibt klein.
+- Reihenfolge: nächste Party, Community (Discokugel), wer wir sind, Formate, Partner, Kontakt.
+- Formate sind HomeSession, Face 2 Face, Takeover und Daydrinking. WM26 nur als Zahl nebenbei, Lulu gar nicht.
+- Kein DJ-Booking und keine Crew-Liste. LABEL.31 vermittelt keine DJs, sondern gibt lokalen Artists auf den eigenen Partys eine Bühne.
 - Basis ist reines Schwarz mit echten Clubfotos, Chrom nur im Schriftzug. Farbe kommt vom Flyer, vom Licht in den Fotos und aus den Titeln der Formate.
 - Titel in Barlow Condensed Black Italic, Text in Poppins.
 - Keine Mini-Labels über Überschriften, keine Monospace-Schrift, keine Laufschriften, keine Pfeile in Buttons, keine Einblend-Animationen beim Scrollen, keine Glows, keine Zähler, keine Karten mit Rahmen.

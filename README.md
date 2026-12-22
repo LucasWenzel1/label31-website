@@ -9,7 +9,6 @@ Astro-Seite auf Cloudflare Workers. Jeder Push auf `main` geht automatisch live,
 | Termine | `src/inhalte/termine.ts` |
 | Formate | `src/inhalte/formate.ts` |
 | Partner | `src/inhalte/partner.ts` |
-| Crew | `src/inhalte/crew.ts` |
 | Fotos auf der Discokugel | JPG in `src/bilder/fotos/` legen (höchstens 16), Beschreibung in `src/inhalte/fotos.ts` |
 
 Bilder werden beim Build verkleinert und umgewandelt. Ein JPG mit etwa 1600 px reicht.

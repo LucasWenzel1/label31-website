@@ -1,6 +1,6 @@
 # LABEL.31 Website
 
-Projekt liegt in `label31-cloudflare-ready/`. Aufbau und Inhalte: siehe dortige README.
+Aufbau und Inhalte: siehe README. Cloudflare baut aus dem Hauptordner, Projekt nicht in Unterordner verschieben.
 
 ## Ablauf
 - Nie direkt auf `main` arbeiten: `main` ist live. Branch, Pull Request, nach Freigabe durch Lucas mergen.

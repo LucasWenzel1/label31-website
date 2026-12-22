@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro check && astro build",
-    "preview": "npm run build && wrangler dev",
+    "preview": "wrangler dev",
     "check": "astro check"
   },
   "dependencies": {

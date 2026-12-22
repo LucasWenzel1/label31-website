@@ -2,6 +2,8 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "label31-website",
   "main": "worker/index.ts",
+  // Wrangler baut die Seite selbst, bei Cloudflare muss kein Build-Befehl eingetragen sein.
+  "build": { "command": "npm run build" },
   "compatibility_date": "2026-12-10",
   "assets": {
     "directory": "./dist",
@@ -17,5 +19,12 @@
   "ratelimits": [
     { "name": "FORMULAR_LIMIT", "namespace_id": "3101", "simple": { "limit": 3, "period": 60 } }
   ],
+  // Vorschau für jeden Branch
+  "previews": {
+    "send_email": [{ "name": "EMAIL" }],
+    "ratelimits": [
+      { "name": "FORMULAR_LIMIT", "namespace_id": "3102", "simple": { "limit": 3, "period": 60 } }
+    ]
+  },
   "observability": { "enabled": true }
 }

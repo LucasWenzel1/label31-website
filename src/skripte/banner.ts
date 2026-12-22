@@ -49,6 +49,13 @@ function miss() {
 /** Nach dem Widerruf: Analytics-Cookies löschen (nur der Server kommt an sie heran) und eine laufende Messung beenden. */
 async function raeumeAuf() {
   const lief = misst;
+  if (lief) {
+    // Das Messskript schickt beim Verlassen der Seite noch eine Meldung. Ab jetzt darf nur noch unsere eigene Domain erreicht werden.
+    const sperre = document.createElement("meta");
+    sperre.httpEquiv = "Content-Security-Policy";
+    sperre.content = "connect-src 'self'";
+    document.head.append(sperre);
+  }
   await fetch("/api/widerruf", { method: "POST" }).catch(() => {});
   if (lief) location.reload();
 }

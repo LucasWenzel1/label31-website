@@ -59,8 +59,10 @@ const feld = (el: Element, name: string) => el.querySelector<Eingabe>(`[data-fel
 
 function terminFeld(t: Termin): HTMLElement {
   const el = (vorlage.content.cloneNode(true) as DocumentFragment).firstElementChild as HTMLDetailsElement;
-  for (const n of ["name", "zusatz", "datum", "einlass", "ort", "info", "tickets"] as const) feld(el, n).value = t[n] ?? "";
+  for (const n of ["name", "zusatz", "datum", "einlass", "ort", "adresse", "info", "details", "tickets"] as const) feld(el, n).value = t[n] ?? "";
   feld(el, "gross").value = t.gross.join("\n");
+  feld(el, "lineup").value = (t.lineup ?? []).join("\n");
+  (feld(el, "frei") as HTMLInputElement).checked = !!t.frei;
   feld(el, "farbe0").value = t.farben[0];
   feld(el, "farbe1").value = t.farben[1];
   (feld(el, "ausverkauft") as HTMLInputElement).checked = !!t.ausverkauft;
@@ -83,7 +85,11 @@ const leseTermin = (el: Element): Termin => ({
   datum: feld(el, "datum").value,
   einlass: feld(el, "einlass").value,
   ort: feld(el, "ort").value,
+  adresse: feld(el, "adresse").value,
   info: feld(el, "info").value,
+  details: feld(el, "details").value,
+  lineup: feld(el, "lineup").value.split("\n"),
+  frei: (feld(el, "frei") as HTMLInputElement).checked,
   tickets: feld(el, "tickets").value,
   farben: [feld(el, "farbe0").value, feld(el, "farbe1").value],
   ausverkauft: (feld(el, "ausverkauft") as HTMLInputElement).checked,

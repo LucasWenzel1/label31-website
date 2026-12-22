@@ -74,12 +74,16 @@ import Schriftzug from "../komponenten/Schriftzug.astro";
           <label>Beginn<input data-feld="einlass" type="time" /></label>
         </div>
         <label>Ort<input data-feld="ort" maxlength="80" /></label>
+        <label>Adresse (optional, für den Link zur Karte)<input data-feld="adresse" maxlength="120" placeholder="Straße und Hausnummer" /></label>
         <label>Kurze Info<textarea data-feld="info" rows="3" maxlength="200"></textarea></label>
-        <label>Ticket-Link<input data-feld="tickets" type="url" inputmode="url" placeholder="https://" /></label>
+        <label>Line-up (optional), ein Name pro Zeile<textarea data-feld="lineup" rows="5"></textarea></label>
+        <label>Weitere Infos (optional), erst beim Aufklappen zu sehen<textarea data-feld="details" rows="4" maxlength="1500"></textarea></label>
+        <label>Ticket-Link (leer lassen, wenn es keine Tickets gibt)<input data-feld="tickets" type="url" inputmode="url" placeholder="https://" /></label>
         <div class="paar">
           <label>Flyerfarbe kräftig<input data-feld="farbe0" type="color" /></label>
           <label>Flyerfarbe hell<input data-feld="farbe1" type="color" /></label>
         </div>
+        <label class="haken"><input data-feld="frei" type="checkbox" />Eintritt frei</label>
         <label class="haken"><input data-feld="ausverkauft" type="checkbox" />Ausverkauft</label>
         <button type="button" class="link loeschen">Termin löschen</button>
       </div>

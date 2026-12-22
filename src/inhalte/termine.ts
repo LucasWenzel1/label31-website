@@ -9,8 +9,16 @@ export interface Termin {
   /** HH:MM */
   einlass: string;
   ort: string;
+  /** Straße und Hausnummer, für den Link zur Karte */
+  adresse?: string;
+  /** Ein bis zwei Sätze, stehen bei der nächsten Party auf dem ersten Bildschirm */
   info: string;
-  tickets: string;
+  /** Alles Weitere, steht nur im aufgeklappten Termin */
+  details?: string;
+  lineup?: string[];
+  /** Leer, wenn es keine Tickets gibt */
+  tickets?: string;
+  frei?: boolean;
   ausverkauft?: boolean;
   /** Die zwei Farben vom Flyer: [kräftig, hell] */
   farben: [string, string];

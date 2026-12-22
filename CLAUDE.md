@@ -20,7 +20,8 @@ Aufbau und Inhalte: siehe README. Cloudflare baut aus dem Hauptordner, Projekt n
 - Kein DJ-Booking und keine Crew-Liste. LABEL.31 vermittelt keine DJs, sondern gibt lokalen Artists auf den eigenen Partys eine Bühne.
 - Basis ist reines Schwarz mit echten Clubfotos, Chrom nur im Schriftzug. Farbe kommt vom Flyer, vom Licht in den Fotos und aus den Titeln der Formate.
 - Schriftgrößen und Abstände nur über die Variablen in `src/stile/global.css`: `titel-1` für Bereiche, `titel-2` für Formate und Unterseiten, `titel-3` für Listen, `--abschnitt` und `--luft` für Abstände. Keine Einzelwerte.
-- Text steht bündig unter seiner Überschrift.
+- Text steht bündig unter seiner Überschrift. Mehrzeilige Titel mit Umlauten brauchen mindestens `line-height: 1.04`, sonst überlagern sich die Zeilen.
+- Weitere Termine klappen auf Antippen auf (Line-up, Ort, Infos). Ticket-Button nur mit Ticket-Link und immer sichtbar, sonst „Eintritt frei“, wenn angehakt.
 - Cookie-Banner: mittig, Hintergrund abgedunkelt, Wahl nötig. Ablehnen und Akzeptieren bleiben gleich groß und gleich auffällig, Impressum und Datenschutz ohne Wahl lesbar.
 - Mehrere Termine ansehen: in der Vorschau `/?beispiele` öffnen. Die Beispiele gibt es nur dort (`BEISPIELE` in `wrangler.jsonc`), nie live.
 - Titel in Barlow Condensed Black Italic, Text in Poppins.

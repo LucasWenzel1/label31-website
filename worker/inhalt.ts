@@ -63,13 +63,19 @@ export function pruefe(roh: unknown): Inhalt | string {
     const einlass = text(t.einlass, 5);
     if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(einlass)) return `${name}: Die Uhrzeit fehlt.`;
     const tickets = text(t.tickets, 500);
-    if (!/^https:\/\/[^\s"<>]+$/.test(tickets)) return `${name}: Der Ticket-Link muss mit https:// beginnen.`;
+    if (tickets && !/^https:\/\/[^\s"<>]+$/.test(tickets)) return `${name}: Der Ticket-Link muss mit https:// beginnen.`;
+    const lineup = (Array.isArray(t.lineup) ? t.lineup : []).map((n) => text(n, 60)).filter(Boolean).slice(0, 60);
     const farben = (Array.isArray(t.farben) ? t.farben : []).map((f) => text(f, 7));
     if (farben.length !== 2 || !farben.every((f) => /^#[0-9a-f]{6}$/i.test(f))) return `${name}: Bitte zwei Farben wählen.`;
     termine.push({
-      name, gross, datum, einlass, tickets,
+      name, gross, datum, einlass,
+      tickets: tickets || undefined,
       ort: text(t.ort, 80) || "Darmstadt",
       info: text(t.info, 200),
+      adresse: text(t.adresse, 120) || undefined,
+      details: text(t.details, 1500) || undefined,
+      lineup: lineup.length ? lineup : undefined,
+      frei: t.frei === true || undefined,
       zusatz: text(t.zusatz, 20) || undefined,
       ausverkauft: t.ausverkauft === true || undefined,
       farben: farben as [string, string],

@@ -116,6 +116,11 @@ const t = terminTeile(termine);
     document.querySelectorAll("#termine, #kontakt, footer").forEach((s) => wache.observe(s));
   }
 
+  // Infos zur nächsten Party
+  const infos = document.querySelector<HTMLDialogElement>("#infos");
+  document.querySelector("[data-infos]")?.addEventListener("click", () => infos?.showModal());
+  infos?.addEventListener("click", (e) => { if (e.target === infos || (e.target as Element).closest("[data-zu]")) infos.close(); });
+
   const formular = document.querySelector<HTMLFormElement>("#formular")!;
   const meldung = document.querySelector<HTMLElement>("#rueckmeldung")!;
   document.querySelectorAll<HTMLElement>("[data-betreff]").forEach((a) =>
@@ -152,20 +157,49 @@ const t = terminTeile(termine);
   .held h1 span { display: block; font-size: min(38vw, 21svh, calc(92vw / (var(--z, 10) * .43))); }
   .held em { display: block; color: var(--a); font-size: min(17vw, 10svh); margin-top: .1em; }
   .daten { margin: 16px 0 18px; }
-  .daten p:last-child { max-width: var(--zeile); }
+  .daten p:not(.wann) { max-width: var(--zeile); }
   .wann { display: table; background: var(--b); color: var(--b-schrift); border-radius: 99px; padding: 7px 18px; margin-bottom: 12px; font-weight: 600; }
   .held .knopf { width: 100%; }
 
   .licht { display: none; }
 
   /* Weitere Termine: Der erste Bildschirm wird kürzer, damit die nächste Zeile schon zu sehen ist */
-  .buehne:has(+ .danach li) { height: calc(100vh - 92px); height: calc(100svh - 92px); }
-  .danach a { display: grid; grid-template-columns: auto 1fr; column-gap: 14px; align-items: center; min-height: 92px; padding: 14px var(--rand); border-bottom: 1px solid #444; text-decoration: none; }
-  .danach .riesig { font-size: var(--titel-3); }
-  .danach span.riesig { grid-row: 1 / 3; color: var(--a); min-width: 2.15em; }
-  .danach strong.riesig { font-size: 1.9rem; line-height: 1; }
-  .danach a > span:not(.riesig) { font-size: .95rem; line-height: 1.35; }
-  .danach b { display: none; }
+  .danach, .buehne { --reihe: 112px; }
+  .buehne:has(+ .danach li) { height: calc(100vh - var(--reihe)); height: calc(100svh - var(--reihe)); }
+  .buehne:has(+ .danach li) .held h1 span { font-size: min(38vw, 14.5svh, calc(92vw / (var(--z, 10) * .43))); }
+  .buehne:has(+ .danach li) .held em { font-size: min(14vw, 8svh); }
+  .danach > li { position: relative; border-bottom: 1px solid #444; }
+  .danach :is(summary, .zeile) { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; align-content: center; column-gap: 12px; min-height: var(--reihe); padding: 14px var(--rand); }
+  .danach summary { cursor: pointer; list-style: none; }
+  .danach summary::-webkit-details-marker { display: none; }
+  .danach .mit :is(summary, .zeile) { padding-right: calc(var(--rand) + 98px); }
+  .danach span.riesig { grid-row: 1 / 3; align-self: center; color: var(--a); font-size: min(2.4rem, 9.6vw); min-width: 2.15em; }
+  .danach strong.riesig { font-size: min(1.9rem, 7.6vw); line-height: 1; }
+  .danach .wo { font-size: .95rem; line-height: 1.4; }
+  .danach u::before { content: "Mehr Infos"; }
+  .danach [open] u::before { content: "Weniger Infos"; }
+  .danach u { white-space: nowrap; text-underline-offset: .2em; font-weight: 600; }
+  .danach > li > :is(.knopf, .marke) { position: absolute; right: var(--rand); top: calc(var(--reihe) / 2 - 24px); min-height: 48px; padding: 0 14px; }
+  .marke { display: inline-flex; align-items: center; font-weight: 600; font-size: .95rem; pointer-events: none; }
+  .danach > li > .marke { padding: 0; color: var(--a); }
+  /* Aufgeklappt füllt sich der Termin mit seiner Flyerfarbe */
+  .danach > li:has([open]) { background: var(--a); color: var(--a-schrift); --knopf: var(--a-schrift); --knopf-schrift: var(--a); }
+  .danach > li:has([open]) :is(span.riesig, .marke) { color: inherit; }
+  .infos { display: grid; gap: 28px; }
+  .infos p { max-width: 46ch; margin-bottom: 14px; }
+  .infos ul { font-size: 2.2rem; line-height: 1.14; margin-top: 8px; }
+  .danach .infos { padding: 6px var(--rand) 28px; }
+  .textlink { min-height: 44px; padding: 0; border: 0; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; }
+  #infos { width: min(calc(100% - 32px), 760px); max-height: calc(100% - 32px); margin: auto; border: 0; padding: clamp(22px, 6vw, 40px); background: var(--a); color: var(--a-schrift); --knopf: var(--a-schrift); --knopf-schrift: var(--a); }
+  #infos::backdrop { background: rgb(0 0 0 / .72); }
+  #infos .knopf { margin-top: 20px; }
+  @supports (interpolate-size: allow-keywords) {
+    @media (prefers-reduced-motion: no-preference) {
+      .danach details { interpolate-size: allow-keywords; }
+      .danach details::details-content { height: 0; overflow: clip; transition: height .28s ease, content-visibility .28s allow-discrete; }
+      .danach details[open]::details-content { height: auto; }
+    }
+  }
 
   .insta { position: relative; height: 92vh; height: 92svh; min-height: 480px; margin-top: var(--abschnitt); display: flex; align-items: flex-end; overflow: hidden; background: #000; }
   .insta img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -198,21 +232,26 @@ const t = terminTeile(termine);
 
   @media (min-width: 900px) {
     .licht { display: block; position: absolute; inset: 0; mix-blend-mode: multiply; background: radial-gradient(circle 34vw at var(--x, 62%) var(--y, 45%), var(--a), transparent), radial-gradient(circle 30vw at var(--x2, 30%) 60%, var(--b), transparent), #555; }
-    .buehne:has(+ .danach li) { height: calc(100svh - 100px); }
-    .danach a { column-gap: 40px; padding-block: 20px; min-height: 100px; }
-    .danach a > span:not(.riesig) { font-size: calc(var(--text) * .9); min-width: 14em; }
-    .danach .riesig, .danach strong.riesig { font-size: min(4.6vw, 5rem); line-height: .9; }
-    .danach span.riesig { grid-row: auto; min-width: 2.35em; }
-    .danach a { grid-template-columns: auto 1fr auto 7em; }
-    .danach b { display: block; text-align: right; font-weight: 600; }
-    .danach a:is(:hover, :focus-visible) { background: var(--a); color: var(--a-schrift); }
-    .danach a:is(:hover, :focus-visible) span.riesig { color: inherit; }
+    .danach, .buehne { --reihe: 120px; }
+    .danach :is(summary, .zeile) { grid-template-columns: auto 1fr 17em; grid-template-rows: auto; align-items: center; column-gap: 40px; }
+    .danach .mit :is(summary, .zeile), .danach :is(summary, .zeile) { padding-right: calc(var(--rand) + 170px); }
+    .danach .riesig, .danach strong.riesig { font-size: min(4.6vw, 5rem); line-height: .95; }
+    .danach span.riesig { grid-row: auto; font-size: min(4.6vw, 5rem); }
+    .danach .wo { font-size: calc(var(--text) * .9); }
+    .danach > li > .knopf { min-width: 130px; }
+    .danach summary:hover { background: var(--a); color: var(--a-schrift); }
+    .danach summary:hover span.riesig { color: inherit; }
+    .danach > li:has(summary:hover) { --knopf: var(--a-schrift); --knopf-schrift: var(--a); }
+    .danach > li:has(summary:hover) .marke { color: var(--a-schrift); }
+    .infos { grid-template-columns: 1fr 1fr; column-gap: 5vw; }
+    .danach .infos { padding-block: 12px 48px; }
+    .danach .infos ul { font-size: min(3.4vw, 3.6rem); }
     .held { padding-bottom: 40px; display: grid; grid-template-columns: 1fr minmax(300px, auto); column-gap: 40px; align-items: end; }
     .buehne video { display: none; }
     .breitbild { display: block; filter: brightness(1.7) contrast(.95); }
     .held h1 { grid-row: 1 / 3; }
-    .held h1 span { font-size: min(12.5vw, 23svh, calc(50vw / (var(--z, 10) * .43))); }
-    .held em { font-size: min(5.8vw, 10.5svh); }
+    .held h1 span, .buehne:has(+ .danach li) .held h1 span { font-size: min(12.5vw, 23svh, calc(50vw / (var(--z, 10) * .43))); }
+    .held em, .buehne:has(+ .danach li) .held em { font-size: min(5.8vw, 10.5svh); }
     .daten { max-width: 32ch; text-shadow: 0 0 14px #000; }
     .daten .wann { text-shadow: none; }
     .buehne::after { background: linear-gradient(rgb(0 0 0 / .55), transparent 25%, transparent 45%, rgb(0 0 0 / .75)); }

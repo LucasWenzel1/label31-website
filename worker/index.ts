@@ -2,7 +2,7 @@ import { fotoTeile } from "../src/vorlagen/fotos";
 import { terminTeile } from "../src/vorlagen/termine";
 import { ladeInhalt, liefereFoto } from "./inhalt";
 import { nachricht } from "./kontakt";
-import { beispiele } from "./beispiele";
+import { mitBeispielen } from "./beispiele";
 import { antwort, type Env } from "./umgebung";
 import { verwaltung } from "./verwaltung";
 
@@ -33,7 +33,7 @@ async function startseite(request: Request, env: Env): Promise<Response> {
     return seite;
   }
   const zeigeBeispiele = env.BEISPIELE && new URL(request.url).searchParams.has("beispiele");
-  const t = terminTeile(zeigeBeispiele ? [...inhalt.termine, ...beispiele()] : inhalt.termine);
+  const t = terminTeile(zeigeBeispiele ? mitBeispielen(inhalt.termine) : inhalt.termine);
   const f = fotoTeile(inhalt.bilder);
   const setze = (html: string) => ({ element: (el: Element) => { el.setInnerContent(html, { html: true }); } });
   const fertig = new HTMLRewriter()

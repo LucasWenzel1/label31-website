@@ -1,9 +1,9 @@
 ---
-import Schriftzug from "./Schriftzug.astro";
+import Marke from "./Marke.astro";
 const ziele = [["Termine", "/#termine"], ["Wir", "/#wir"], ["Formate", "/#formate"], ["Community", "/#fotos"], ["Instagram", "/#instagram"], ["Partner", "/#partner"], ["Kontakt", "/#kontakt"]];
 ---
 <header>
-  <a class="marke" href="#termine" aria-label="LABEL.31, nach oben"><Schriftzug chrom /></a>
+  <a class="marke" href="#termine" aria-label="LABEL.31, nach oben"><Marke /></a>
   <nav class="breit" aria-label="Hauptmenü">{ziele.map(([n, h]) => <a href={h!.slice(1)}>{n}</a>)}</nav>
   <button type="button" class="schmal" id="menue-auf">Menü</button>
 </header>
@@ -19,7 +19,9 @@ const ziele = [["Termine", "/#termine"], ["Wir", "/#wir"], ["Formate", "/#format
 </script>
 <style>
   header { position: absolute; inset: 0 0 auto; z-index: 10; display: flex; justify-content: space-between; align-items: center; padding: calc(14px + env(safe-area-inset-top)) var(--rand) 0; }
-  .marke { width: clamp(168px, 17vw, 260px); padding: 8px 0; }
+  .marke { display: flex; align-items: center; gap: 10px; }
+  .marke :global(img) { width: clamp(44px, 4vw, 58px); height: auto; }
+  .marke :global(svg) { width: clamp(140px, 13vw, 200px); }
   .breit { display: none; gap: 28px; }
   .breit a { text-decoration: none; font-weight: 600; padding: 10px 0; }
   .breit a:hover { text-decoration: underline; }

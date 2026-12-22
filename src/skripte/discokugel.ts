@@ -1,5 +1,6 @@
 /**
  * Discokugel aus echten Partyfotos. Reines WebGL, keine Bibliothek.
+ * Sie startet als Chrom-Logo und zerfällt dann Kachel für Kachel in die Fotos.
  * 16 Fotos liegen in 8 Spalten und 2 Reihen auf der Kugel, zerlegt in Spiegelkacheln.
  */
 const leinwand = document.querySelector<HTMLCanvasElement>("#kugel")!;
@@ -21,12 +22,15 @@ document.querySelectorAll<HTMLElement>("[data-foto]").forEach((k) =>
 const VERTEX = `attribute vec2 p; varying vec2 v; void main(){ v=p; gl_Position=vec4(p,0.,1.); }`;
 const FRAGMENT = `
 precision highp float;
-varying vec2 v; uniform float dreh, px; uniform sampler2D atlas;
+varying vec2 v; uniform float dreh, px; uniform float zerfall; uniform sampler2D atlas, logo;
 const float PI=3.14159265, BAND=${BAND.toFixed(3)}, KIPP=${KIPPUNG.toFixed(3)};
 float zufall(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
 void main(){
   vec2 q=v*1.03; float r=length(q);
   if(r>1.){ gl_FragColor=vec4(0.); return; }
+  vec3 chrom=texture2D(logo,vec2(q.x,-q.y)*.5+.5).rgb;
+  float rand=1.-smoothstep(1.-px*2.,1.,r);
+  if(zerfall<=0.){ gl_FragColor=vec4(chrom*rand,rand); return; }
   vec3 n=vec3(q,sqrt(1.-r*r));
   float c=cos(KIPP), s=sin(KIPP);
   vec3 k=vec3(n.x, c*n.y-s*n.z, s*n.y+c*n.z);
@@ -64,8 +68,10 @@ void main(){
   // Fugen, am Rand weicher
   vec2 a=min(innen,1.-innen); float fuge=smoothstep(.0,.09,min(a.x,a.y));
   farbe*=mix(.25,1.,mix(1.,fuge,smoothstep(.08,.4,n.z)));
-  float kante=1.-smoothstep(1.-px*2.,1.,r);
-  gl_FragColor=vec4(farbe*kante,kante);
+  // Jede Kachel kippt zu ihrer eigenen Zeit vom Logo zum Foto und blitzt dabei kurz auf
+  float kipp=clamp((zerfall*1.3-z*.6-(q.y*.5+.5)*.4)/.3,0.,1.);
+  farbe=mix(chrom,farbe,step(.5,kipp))+pow(1.-abs(2.*kipp-1.),3.)*.55;
+  gl_FragColor=vec4(farbe*rand,rand);
 }`;
 
 function start(gl: WebGLRenderingContext) {
@@ -87,17 +93,33 @@ function start(gl: WebGLRenderingContext) {
   gl.bindAttribLocation(prog, 0, "p");
   gl.vertexAttribPointer(gl.getAttribLocation(prog, "p"), 2, gl.FLOAT, false, 0, 0);
   const uDreh = gl.getUniformLocation(prog, "dreh");
+  const uZerfall = gl.getUniformLocation(prog, "zerfall");
+  gl.uniform1i(gl.getUniformLocation(prog, "atlas"), 0);
+  gl.uniform1i(gl.getUniformLocation(prog, "logo"), 1);
   const uPx = gl.getUniformLocation(prog, "px");
 
   // Alle 16 Fotos in eine Textur
   const atlas = document.createElement("canvas");
   atlas.width = atlas.height = 1024;
   const stift = atlas.getContext("2d")!;
-  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  const hoch = () => { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, atlas); zeichne(); };
+  for (const platz of [gl.TEXTURE1, gl.TEXTURE0]) {
+    gl.activeTexture(platz);
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  }
+  // Erst wenn Logo und Fotos da sind, darf die Kugel zerfallen
+  let bereit = false;
+  const chrom = new Image();
+  chrom.src = leinwand.dataset.logo!;
+  const logoDa = chrom.decode().then(() => {
+    gl.activeTexture(gl.TEXTURE1);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, chrom);
+    gl.activeTexture(gl.TEXTURE0);
+    zeichne();
+  }).catch(() => { zerfall = 1; });
+  const hoch = async () => { await logoDa; bereit = true; gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, atlas); zeichne(); };
   const quellen = JSON.parse(leinwand.dataset.kacheln!) as string[];
   void Promise.all(Array.from({ length: 16 }, async (_, i) => {
     const bild = new Image();
@@ -106,15 +128,19 @@ function start(gl: WebGLRenderingContext) {
     if (bild.naturalWidth) stift.drawImage(bild, (i % 4) * 256, Math.floor(i / 4) * 256, 256, 256);
   })).then(hoch);
 
+  // 0 ist das Logo, 1 sind die Fotos. Negativ heißt: Das Logo bleibt noch kurz stehen.
+  let zerfall = ruhig ? 1 : -0.7, imBild = false;
   let dreh = 0.4, tempo = ruhig ? 0 : 0.0022, greift = false, sichtbar = false, laeuft = false, vorher = 0;
   function zeichne() {
     gl.uniform1f(uDreh, dreh);
+    gl.uniform1f(uZerfall, zerfall);
     gl.uniform1f(uPx, 2 / leinwand.width);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   const bild = (t: number) => {
     const schritt = Math.min((t - vorher) / 16.7, 3);
     vorher = t;
+    if (bereit && imBild && zerfall < 1) zerfall = Math.min(1, zerfall + schritt * 0.0095);
     if (!greift) {
       dreh += tempo * schritt;
       const ziel = ruhig ? 0 : Math.sign(tempo || 1) * 0.0022;
@@ -126,6 +152,11 @@ function start(gl: WebGLRenderingContext) {
   };
   const los = () => { if (!laeuft && sichtbar) { laeuft = true; vorher = performance.now(); requestAnimationFrame(bild); } };
   new IntersectionObserver(([e]) => { sichtbar = e!.isIntersecting; los(); }).observe(leinwand);
+  // Wer weiterscrollt und wiederkommt, sieht wieder zuerst das Logo
+  new IntersectionObserver(([e]) => {
+    imBild = e!.intersectionRatio >= 0.6;
+    if (!e!.isIntersecting && !ruhig) zerfall = -0.7;
+  }, { threshold: [0, 0.6] }).observe(leinwand);
   document.addEventListener("visibilitychange", los);
   new ResizeObserver(() => {
     const g = Math.round(leinwand.clientWidth * Math.min(devicePixelRatio, 2));
@@ -136,7 +167,7 @@ function start(gl: WebGLRenderingContext) {
 
   // Ziehen dreht, Antippen öffnet
   let x0 = 0, y0 = 0, letztes = 0;
-  leinwand.addEventListener("pointerdown", (e) => { greift = true; x0 = letztes = e.clientX; y0 = e.clientY; tempo = 0; leinwand.setPointerCapture(e.pointerId); los(); });
+  leinwand.addEventListener("pointerdown", (e) => { greift = true; imBild = true; zerfall = Math.max(zerfall, 0); x0 = letztes = e.clientX; y0 = e.clientY; tempo = 0; leinwand.setPointerCapture(e.pointerId); los(); });
   leinwand.addEventListener("pointermove", (e) => {
     if (!greift) return;
     const d = -(e.clientX - letztes) / (leinwand.clientWidth / 2);
@@ -148,7 +179,7 @@ function start(gl: WebGLRenderingContext) {
   leinwand.addEventListener("pointerup", (e) => {
     greift = false;
     los();
-    if (Math.hypot(e.clientX - x0, e.clientY - y0) > 8) return;
+    if (Math.hypot(e.clientX - x0, e.clientY - y0) > 8 || zerfall < 1) return;
     const nr = treffer(e, dreh);
     if (nr !== null) zeige(nr % bilder.length);
   });

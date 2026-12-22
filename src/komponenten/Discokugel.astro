@@ -1,11 +1,14 @@
 ---
+import { getImage } from "astro:assets";
+import logoChrom from "../bilder/logo-chrom.png";
 import { startFotos } from "../inhalte/fotos";
 import { fotoTeile } from "../vorlagen/fotos";
+const logo = await getImage({ src: logoChrom, width: 768, format: "webp", quality: 82 });
 const f = fotoTeile(await startFotos());
 ---
 <section id="fotos" class="kugelbuehne">
   <h2 class="riesig titel-1">Das seid ihr</h2>
-  <canvas id="kugel" data-kacheln={f.kacheln} aria-hidden="true"></canvas>
+  <canvas id="kugel" data-kacheln={f.kacheln} data-logo={logo.src} aria-hidden="true"></canvas>
   <p>Dreh die Kugel. Jede Fläche ist ein Foto von unseren Partys, antippen macht es groß. Warst du dabei? Markier uns auf Instagram.</p>
   <details>
     <summary>Alle Fotos als Liste</summary>

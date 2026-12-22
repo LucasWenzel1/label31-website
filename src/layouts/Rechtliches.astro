@@ -2,12 +2,12 @@
 import Grund from "./Grund.astro";
 import Banner from "../komponenten/Banner.astro";
 import Fuss from "../komponenten/Fuss.astro";
-import Schriftzug from "../komponenten/Schriftzug.astro";
+import Marke from "../komponenten/Marke.astro";
 const { titel } = Astro.props;
 ---
 <Grund titel={`${titel} | LABEL.31`} noindex>
   <main>
-    <a class="heim" href="/"><Schriftzug /></a>
+    <a class="heim" href="/"><Marke /></a>
     <h1 class="riesig titel-2">{titel}</h1>
     <div class="text"><slot /></div>
   </main>
@@ -16,7 +16,9 @@ const { titel } = Astro.props;
 </Grund>
 <style>
   main { background: #000; color: #fff; padding: 14px var(--rand) var(--abschnitt); }
-  .heim { display: block; width: clamp(168px, 17vw, 260px); padding: 8px 0; }
+  .heim { display: inline-flex; align-items: center; gap: 10px; }
+  .heim :global(img) { width: clamp(44px, 4vw, 58px); height: auto; }
+  .heim :global(svg) { width: clamp(140px, 13vw, 200px); }
   h1 { margin: var(--abschnitt) 0 var(--luft); overflow-wrap: anywhere; }
   .text { max-width: 68ch; overflow-wrap: break-word; }
   .text { font-size: 1.0625rem; }

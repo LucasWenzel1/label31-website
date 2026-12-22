@@ -13,6 +13,8 @@ export interface Format {
   alt: string;
   /** Welcher Teil vom Foto am Handy zu sehen ist, z. B. "40% 50%" */
   ausschnitt?: string;
+  /** Dasselbe für breite Bildschirme */
+  ausschnittBreit?: string;
 }
 
 export const formate: Format[] = [
@@ -32,7 +34,7 @@ export const formate: Format[] = [
     text: "Wir übernehmen für einen Abend einen Laden, mit unserem Sound und unserer Produktion.",
   },
   {
-    name: "Daydrinking", farbe: "#EF8DB0", bild: daydrinking, ausschnitt: "52% 30%",
+    name: "Daydrinking", farbe: "#EF8DB0", bild: daydrinking, ausschnitt: "52% 30%", ausschnittBreit: "22% 50%",
     alt: "Sechs Leute beim Daydrinking, einer zeigt in die Kamera",
     text: "Nachmittags draußen, Spritz in der Hand, Musik dazu. Unser Get-together für die ganze Community.",
   },

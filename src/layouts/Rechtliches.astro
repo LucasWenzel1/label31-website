@@ -1,5 +1,6 @@
 ---
 import Grund from "./Grund.astro";
+import Banner from "../komponenten/Banner.astro";
 import Fuss from "../komponenten/Fuss.astro";
 import Schriftzug from "../komponenten/Schriftzug.astro";
 const { titel } = Astro.props;
@@ -11,6 +12,7 @@ const { titel } = Astro.props;
     <div class="text"><slot /></div>
   </main>
   <Fuss />
+  <Banner />
 </Grund>
 <style>
   main { background: #000; color: #fff; padding: 14px var(--rand) var(--abschnitt); }

@@ -180,3 +180,4 @@ new IntersectionObserver((eintraege, beobachter) => {
     leinwand.closest("section")!.querySelector("details")!.open = true;
   }
 }, { rootMargin: "600px" }).observe(leinwand);
+export {};

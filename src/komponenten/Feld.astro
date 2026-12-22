@@ -4,26 +4,26 @@ import type { Format } from "../inhalte/formate";
 interface Props { format: Format }
 const { format: f } = Astro.props;
 ---
-<article class="feld" style={`--farbe:${f.farbe};--ausschnitt:${f.ausschnitt ?? "50% 50%"}`}>
-  <div class="bild">
-    <Image src={f.bild} alt={f.alt} widths={[960, 1600, 2200]} sizes="(min-width: 900px) 60vw, 100vh" quality={62} />
-  </div>
+<article class="feld" style={`--farbe:${f.farbe};--ausschnitt:${f.ausschnitt ?? "50% 50%"};--ausschnitt-breit:${f.ausschnittBreit ?? f.ausschnitt ?? "50% 50%"}`}>
   <div class="worte">
     <h3 class="riesig titel-2">{f.name}</h3>
     <p>{f.text}</p>
   </div>
+  <Image class="bild" src={f.bild} alt={f.alt} widths={[960, 1600, 2200]} sizes="(min-width: 900px) 60vw, 110vw" quality={62} />
 </article>
 <style>
-  .feld { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 480px; overflow: hidden; background: #000; }
-  .bild { position: absolute; inset: 0; display: grid; place-items: center; }
-  .bild :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: var(--ausschnitt); }
-  .worte { position: absolute; inset: auto 0 0; padding: 30svh var(--rand) calc(84px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgb(0 0 0 / .86) 62%); }
+  /* Die nächste Fläche schiebt sich von unten drüber. Titel und Text stehen deshalb oben: Dort sind sie am längsten zu sehen. */
+  .feld { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 480px; overflow: hidden; background: #000; display: grid; grid-template-rows: auto minmax(0, 1fr); margin-bottom: 40vh; }
+  .feld:last-of-type { margin-bottom: 0; }
+  .worte { padding: var(--luft) var(--rand); }
   h3 { color: var(--farbe); white-space: nowrap; }
-  p { max-width: var(--zeile); margin-top: 16px; }
+  p { max-width: var(--zeile); margin-top: 12px; }
+  .bild { width: 100%; height: 100%; object-fit: cover; object-position: var(--ausschnitt); }
   @media (min-width: 900px) {
-    .bild { left: 40%; }
-    .worte { inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 40px; background: linear-gradient(90deg, #000 40%, transparent 62%); }
-    p { max-width: 27ch; }
+    .feld { grid-template: 100% / 40% 60%; }
+    .worte { position: relative; z-index: 1; padding-top: 56px; }
+    p { max-width: 27ch; margin-top: 20px; }
+    .bild { object-position: var(--ausschnitt-breit); mask-image: linear-gradient(90deg, transparent, #000 38%); }
   }
-  @media (max-height: 479px) { .feld { position: relative; } }
+  @media (max-height: 479px) { .feld { position: relative; margin-bottom: 0; } }
 </style>

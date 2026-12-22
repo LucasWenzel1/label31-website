@@ -3,6 +3,8 @@ import { Image } from "astro:assets";
 import Grund from "../layouts/Grund.astro";
 import Kopf from "../komponenten/Kopf.astro";
 import start from "../bilder/start.jpg";
+import instagram from "../bilder/instagram.jpg";
+import Banner from "../komponenten/Banner.astro";
 import Fuss from "../komponenten/Fuss.astro";
 import Feld from "../komponenten/Feld.astro";
 import Discokugel from "../komponenten/Discokugel.astro";
@@ -32,6 +34,15 @@ const t = terminTeile(termine);
     <ul id="danach" class="danach" aria-label="Weitere Termine" set:html={t.danach} />
 
     <Discokugel />
+
+    <section id="instagram" class="insta">
+      <Image src={instagram} alt="Voller Floor unter roten Lichtstäben" widths={[960, 1600, 2400]} sizes="(min-width: 900px) 100vw, 120vw" quality={64} />
+      <div>
+        <h2 class="riesig titel-1">Folg uns</h2>
+        <p>Neue Termine, Fotos und Aftermovies gibt es zuerst auf Instagram.</p>
+        <a class="knopf" href={kontakt.instagram}>@label.thirtyone öffnen</a>
+      </div>
+    </section>
 
     <section class="wir">
       <p>LABEL.31 ist ein Kollektiv aus Darmstadt. Wir organisieren unsere Partys selbst und geben dabei vor allem Artists aus der Region eine Bühne.</p>
@@ -70,6 +81,7 @@ const t = terminTeile(termine);
     </section>
   </main>
   <Fuss />
+  <Banner />
 
   <div id="leiste" inert set:html={t.leiste} />
 </Grund>
@@ -131,7 +143,7 @@ const t = terminTeile(termine);
   .buehne video, .breitbild { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .breitbild { display: none; }
   .buehne::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgb(0 0 0 / .55), transparent 22%, transparent 36%, rgb(0 0 0 / .88) 82%); }
-  .held { position: absolute; z-index: 1; inset: auto 0 0; padding: 0 var(--rand) calc(20px + env(safe-area-inset-bottom)); --knopf: var(--a, #fff); --knopf-schrift: var(--a-schrift, #000); }
+  .held { position: absolute; z-index: 1; inset: auto 0 0; padding: 0 var(--rand) calc(20px + env(safe-area-inset-bottom) + var(--banner, 0px)); --knopf: var(--a, #fff); --knopf-schrift: var(--a-schrift, #000); }
   .held h1 span { display: block; font-size: min(38vw, 21svh, calc(92vw / (var(--z, 10) * .43))); }
   .held em { display: block; color: var(--a); font-size: min(17vw, 10svh); margin-top: .1em; }
   .daten { margin: 16px 0 18px; }
@@ -142,6 +154,14 @@ const t = terminTeile(termine);
   .danach li { border-bottom: 1px solid #444; }
   .danach a { display: flex; align-items: center; gap: 20px; padding: 18px var(--rand); text-decoration: none; }
   .danach .riesig { font-size: var(--titel-3); color: var(--a); min-width: 2.4em; }
+
+  .insta { position: relative; height: 92vh; height: 92svh; min-height: 480px; margin-top: var(--abschnitt); display: flex; align-items: flex-end; overflow: hidden; background: #000; }
+  .insta img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .insta::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 30%, rgb(0 0 0 / .85) 85%); }
+  .insta div { position: relative; z-index: 1; padding: 0 var(--rand) 84px; }
+  .insta p { max-width: var(--zeile); margin: var(--luft) 0; }
+
+  #formate::after { content: ""; display: block; height: 40vh; }
 
   .wir { background: #000; padding: var(--abschnitt) var(--rand); }
   .wir p { font-size: var(--text-gross); line-height: 1.3; max-width: 26ch; text-wrap: pretty; }
@@ -166,7 +186,7 @@ const t = terminTeile(termine);
   #leiste a { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 58px; padding: 0 var(--rand) env(safe-area-inset-bottom); background: var(--a); color: var(--a-schrift); text-decoration: none; }
 
   @media (min-width: 900px) {
-    .held { padding-bottom: 40px; display: grid; grid-template-columns: 1fr minmax(300px, auto); column-gap: 40px; align-items: end; }
+    .held { padding-bottom: calc(40px + var(--banner, 0px)); display: grid; grid-template-columns: 1fr minmax(300px, auto); column-gap: 40px; align-items: end; }
     .buehne video { display: none; }
     .breitbild { display: block; }
     .held h1 { grid-row: 1 / 3; }
@@ -179,6 +199,8 @@ const t = terminTeile(termine);
     .partner h3 { grid-area: 1 / 2; margin: 0; }
     .partner ul { grid-area: 1 / 2 / 5; margin-top: 44px; }
     .kontakt { grid-template-columns: 1fr 1fr; column-gap: 5vw; }
+    .insta img { object-position: 50% 40%; }
+    .insta div { padding-bottom: 72px; }
     #leiste { inset: auto var(--rand) 24px auto; }
   }
   @media (prefers-reduced-motion: reduce) { #leiste { transition: none; } }

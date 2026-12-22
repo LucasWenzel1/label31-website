@@ -9,9 +9,36 @@ export interface Inhalt { stand: number; termine: Termin[]; fotos: FotoEintrag[]
 const repoFotos = async (env: Env): Promise<Foto[]> =>
   (await env.ASSETS.fetch("https://assets.local/fotos.json")).json();
 
-export async function ladeInhalt(env: Env): Promise<Inhalt & { bilder: Foto[] }> {
+type Zeile = { json: string; stand: number };
+const liesZeile = (env: Env) => env.DB.prepare("SELECT json, stand FROM inhalt WHERE id = 1").first<Zeile>();
+
+/**
+ * Termine und Fotoliste für Besucher, zwischengespeichert im jeweiligen Cloudflare-Rechenzentrum:
+ * bis 1 Minute direkt, bis 10 Minuten sofort und im Hintergrund aufgefrischt, danach neu aus der Datenbank.
+ * Fällt die Datenbank aus, zählt der letzte bekannte Stand.
+ */
+export async function schnelleZeile(request: Request, env: Env, ctx: ExecutionContext): Promise<Zeile | null> {
+  const schluessel = merker(request);
+  const treffer = await caches.default.match(schluessel);
+  const alt = treffer && (await treffer.json<{ zeit: number; zeile: Zeile | null }>());
+  const frisch = async () => {
+    const zeile = await liesZeile(env);
+    ctx.waitUntil(caches.default.put(schluessel, Response.json({ zeit: Date.now(), zeile }, { headers: { "Cache-Control": "public, max-age=86400" } })));
+    return zeile;
+  };
+  if (!alt) return frisch();
+  const alter = Date.now() - alt.zeit;
+  if (alter > 600_000) return frisch().catch(() => alt.zeile);
+  if (alter > 60_000) ctx.waitUntil(frisch().catch(() => null));
+  return alt.zeile;
+}
+const merker = (request: Request) => new URL("/api/zwischenspeicher/inhalt", request.url).href;
+export const vergissInhalt = (request: Request) => caches.default.delete(merker(request));
+
+/** Ohne "vorhanden" kommt der Inhalt immer direkt aus der Datenbank. */
+export async function ladeInhalt(env: Env, vorhanden?: Zeile | null): Promise<Inhalt & { bilder: Foto[] }> {
   const [zeile, repo] = await Promise.all([
-    env.DB.prepare("SELECT json, stand FROM inhalt WHERE id = 1").first<{ json: string; stand: number }>(),
+    vorhanden === undefined ? liesZeile(env) : vorhanden,
     repoFotos(env),
   ]);
   const inhalt: Inhalt = zeile

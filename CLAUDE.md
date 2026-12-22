@@ -36,5 +36,6 @@ Aufbau und Inhalte: siehe README. Cloudflare baut aus dem Hauptordner, Projekt n
 - Termine und Fotos gehören in `/admin`, nicht ins Repo. Die Dateien `termine.ts` und `src/bilder/fotos` sind nur der Startbestand.
 - Alles, was aus `/admin` kommt, vor der Ausgabe mit `sicher()` maskieren und in `pruefe()` prüfen.
 - Kein React und keine Animationsbibliotheken. Erst HTML und CSS, dann wenig eigenes TypeScript.
-- Keine Drittanbieter-Aufrufe im Browser. Tracking nur über Cloudflare Zaraz mit Einwilligung. Der Banner ist unser eigener (`src/skripte/banner.ts`), das Fenster von Zaraz bleibt zu. Kommt ein Tool mit neuem Zweck dazu (z. B. Meta-Pixel), braucht der Banner eine Auswahl je Zweck.
+- Keine Drittanbieter-Aufrufe im Browser. Tracking nur mit Einwilligung: Google Analytics über Cloudflare Zaraz, Cloudflare Web Analytics als Skript aus `banner.ts` (in Cloudflare steht es deshalb auf „Enable with JS Snippet installation“). Der Banner ist unser eigener (`src/skripte/banner.ts`), das Fenster von Zaraz bleibt zu. Kommt ein Tool mit neuem Zweck dazu (z. B. Meta-Pixel), braucht der Banner eine Auswahl je Zweck.
 - Kommt ein Dienst dazu oder weg, Datenschutzerklärung mit anpassen.
+- `"cache"` in `wrangler.jsonc` nicht einschalten: Im kostenlosen Tarif zählt dann jedes Bild gegen die 100.000 Anfragen am Tag. Termine und Fotoliste speichert `schnelleZeile()` zwischen.

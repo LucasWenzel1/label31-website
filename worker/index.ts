@@ -1,17 +1,18 @@
 import { fotoTeile } from "../src/vorlagen/fotos";
 import { terminTeile } from "../src/vorlagen/termine";
-import { ladeInhalt, liefereFoto } from "./inhalt";
+import { ladeInhalt, liefereFoto, schnelleZeile } from "./inhalt";
 import { nachricht } from "./kontakt";
 import { mitBeispielen } from "./beispiele";
-import { antwort, type Env } from "./umgebung";
+import { antwort, gleicheHerkunft, type Env } from "./umgebung";
 import { verwaltung } from "./verwaltung";
 
 export default {
-  async fetch(request, env): Promise<Response> {
+  async fetch(request, env, ctx): Promise<Response> {
     const { pathname } = new URL(request.url);
-    if (pathname === "/") return startseite(request, env);
+    if (pathname === "/") return startseite(request, env, ctx);
     if (pathname.startsWith("/foto/")) return liefereFoto(pathname, env);
     if (pathname.startsWith("/api/admin/")) return verwaltung(request, env, pathname);
+    if (pathname === "/api/widerruf" && request.method === "POST") return widerruf(request);
     if (pathname === "/api/kontakt" && request.method === "POST") return nachricht(request, env);
     if (pathname.startsWith("/api/")) return antwort({ fehler: "Nicht gefunden." }, 404);
     return env.ASSETS.fetch(request);
@@ -19,7 +20,7 @@ export default {
 } satisfies ExportedHandler<Env>;
 
 /** Setzt die aktuellen Termine und Fotos in die fertige Seite ein. */
-async function startseite(request: Request, env: Env): Promise<Response> {
+async function startseite(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const frisch = new Request(request);
   frisch.headers.delete("If-None-Match"); // sonst käme ein 304 mit altem Inhalt
   const seite = await env.ASSETS.fetch(frisch);
@@ -27,7 +28,7 @@ async function startseite(request: Request, env: Env): Promise<Response> {
 
   let inhalt;
   try {
-    inhalt = await ladeInhalt(env);
+    inhalt = await ladeInhalt(env, await schnelleZeile(request, env, ctx));
   } catch (fehler) {
     console.error("Inhalte nicht geladen, zeige den Stand vom letzten Build", fehler);
     return seite;
@@ -47,5 +48,15 @@ async function startseite(request: Request, env: Env): Promise<Response> {
     .on("#fotosgross", setze(f.gross))
     .transform(seite);
   fertig.headers.delete("ETag");
+  return fertig;
+}
+
+/** Löscht die Cookies von Google Analytics, die Zaraz gesetzt hat. JavaScript kommt an sie nicht heran (HttpOnly). */
+function widerruf(request: Request): Response {
+  if (!gleicheHerkunft(request)) return antwort({ fehler: "Nicht erlaubt." }, 403);
+  const fertig = antwort({ ok: true });
+  for (const name of ["cfz_google-analytics_v4", "cfzs_google-analytics_v4"]) {
+    fertig.headers.append("Set-Cookie", `${name}=; Domain=labelthirtyone.com; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Lax`);
+  }
   return fertig;
 }

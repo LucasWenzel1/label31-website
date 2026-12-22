@@ -1,10 +1,11 @@
 /**
  * Cookie-Banner im eigenen Look. Die Einwilligung selbst verwaltet Cloudflare Zaraz:
- * Ohne "Akzeptieren" lädt Zaraz kein Google Analytics.
+ * Ohne "Akzeptieren" lädt Zaraz kein Google Analytics und wir laden kein Cloudflare Web Analytics.
  */
 interface Consent {
   APIReady?: boolean;
   modal: boolean;
+  getAll(): Record<string, boolean | undefined>;
   setAll(ja: boolean): void;
   sendQueuedEvents(): void;
 }
@@ -24,6 +25,8 @@ banner.addEventListener("click", (e) => {
   if (!wahl) return;
   consent()?.setAll(wahl === "ja");
   if (wahl === "ja") consent()?.sendQueuedEvents();
+  else if (!vorschau) void raeumeAuf();
+  miss();
   if (vorschau) try { sessionStorage.setItem("banner", "gewählt"); } catch { /* egal, dann fragt die Vorschau noch mal */ }
   pflicht = false;
   banner.close();
@@ -31,6 +34,24 @@ banner.addEventListener("click", (e) => {
 banner.addEventListener("cancel", (e) => { if (pflicht) e.preventDefault(); });
 banner.addEventListener("close", () => { if (pflicht) zeige(); });
 document.querySelectorAll("[data-cookies]").forEach((k) => k.addEventListener("click", zeige));
+
+/** Cloudflare Web Analytics: Seitenaufrufe und Ladezeiten, ohne Cookies. Der Schlüssel ist öffentlich. */
+let misst = false;
+function miss() {
+  if (misst || !consent()?.getAll()["statistik"]) return;
+  misst = true;
+  const skript = document.createElement("script");
+  skript.type = "module";
+  skript.src = "https://static.cloudflareinsights.com/beacon.min.js";
+  skript.dataset["cfBeacon"] = '{"token": "dcec2a5ae6ab4a9baa275e0453f066ea"}';
+  document.head.append(skript);
+}
+/** Nach dem Widerruf: Analytics-Cookies löschen (nur der Server kommt an sie heran) und eine laufende Messung beenden. */
+async function raeumeAuf() {
+  const lief = misst;
+  await fetch("/api/widerruf", { method: "POST" }).catch(() => {});
+  if (lief) location.reload();
+}
 
 function frage() {
   if (location.pathname !== "/" || gewaehlt()) return;
@@ -42,6 +63,7 @@ function bereit() {
   const zu = () => { const c = consent(); if (c?.modal) c.modal = false; };
   zu();
   new MutationObserver(zu).observe(document.body, { childList: true });
+  miss();
   frage();
 }
 if (consent()?.APIReady) bereit();

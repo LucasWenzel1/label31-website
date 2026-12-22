@@ -19,9 +19,7 @@ const ziele = [["Termine", "/#termine"], ["Wir", "/#wir"], ["Formate", "/#format
 </script>
 <style>
   header { position: absolute; inset: 0 0 auto; z-index: 10; display: flex; justify-content: space-between; align-items: center; padding: calc(14px + env(safe-area-inset-top)) var(--rand) 0; }
-  .marke { display: flex; align-items: center; gap: 10px; }
-  .marke :global(.kugel) { width: clamp(38px, 3.4vw, 50px); }
-  .marke :global(svg:not(.kugel)) { width: clamp(140px, 13vw, 200px); }
+  .marke { display: block; }
   .breit { display: none; gap: 28px; }
   .breit a { text-decoration: none; font-weight: 600; padding: 10px 0; }
   .breit a:hover { text-decoration: underline; }

@@ -1,6 +1,24 @@
 ---
-import Kugel from "./Kugel.astro";
-import Schriftzug from "./Schriftzug.astro";
+import { kugel, schriftzug } from "./logo";
+// Die Kugel ist 1,75-mal so hoch wie der Schriftzug. Ein Chromverlauf läuft durch beide.
 ---
-<Kugel class="kugel" />
-<Schriftzug />
+<svg viewBox="0 0 493 100" aria-hidden="true">
+  <defs>
+    <mask id="marke-form" maskUnits="userSpaceOnUse" x="0" y="0" width="493" height="100" fill="#fff">
+      <path d={kugel} transform="scale(.2933) translate(-63.1 -13.1)" />
+      <path d={schriftzug} transform="translate(75 -362.8)" />
+    </mask>
+    <linearGradient id="marke-chrom" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="240" y2="60" spreadMethod="repeat">
+      <stop offset="0" stop-color="#C9CCCF" /><stop offset=".28" stop-color="#FFFFFF" /><stop offset=".46" stop-color="#868D97" />
+      <stop offset=".6" stop-color="#F4F5F6" /><stop offset=".8" stop-color="#A9AEB5" /><stop offset="1" stop-color="#C9CCCF" />
+    </linearGradient>
+  </defs>
+  <g mask="url(#marke-form)"><rect x="-255" width="748" height="100" fill="url(#marke-chrom)" /></g>
+</svg>
+<style>
+  svg { width: clamp(187px, 17vw, 262px); }
+  /* 255 ist genau eine Wiederholung des Verlaufs, deshalb läuft er ohne Sprung durch */
+  rect { animation: schimmer 6s linear infinite; }
+  @keyframes schimmer { to { transform: translateX(255px); } }
+  @media (prefers-reduced-motion: reduce) { rect { animation: none; } }
+</style>

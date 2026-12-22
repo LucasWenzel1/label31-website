@@ -3,6 +3,7 @@ import { Image } from "astro:assets";
 import Grund from "../layouts/Grund.astro";
 import Kopf from "../komponenten/Kopf.astro";
 import start from "../bilder/start.jpg";
+import auftakt from "../bilder/formate/auftakt.jpg";
 import instagram from "../bilder/instagram.jpg";
 import Banner from "../komponenten/Banner.astro";
 import Fuss from "../komponenten/Fuss.astro";
@@ -38,16 +39,19 @@ const t = terminTeile(termine);
     <Wir />
 
     <section id="formate">
-      <div class="formatkopf">
+      <div class="bildflaeche formatkopf">
+        <Image src={auftakt} alt="DJ am Pult, rundherum Gäste, alles in blauem Licht" widths={[960, 1600, 2400]} sizes="(min-width: 900px) 100vw, 120vw" quality={64} />
+        <div>
         <h2 class="riesig titel-1">Das machen wir</h2>
         <p>Vier Formate, von der Hausparty bis zum Nachmittag draußen.</p>
+        </div>
       </div>
       {formate.map((f) => <Feld format={f} />)}
     </section>
 
     <Discokugel />
 
-    <section id="instagram" class="insta">
+    <section id="instagram" class="bildflaeche insta">
       <Image src={instagram} alt="Voller Floor unter roten Lichtstäben" widths={[960, 1600, 2400]} sizes="(min-width: 900px) 100vw, 120vw" quality={64} />
       <div>
         <h2 class="riesig titel-1">Folg uns</h2>
@@ -201,14 +205,16 @@ const t = terminTeile(termine);
     }
   }
 
-  .insta { position: relative; height: 92vh; height: 92svh; min-height: 480px; margin-top: var(--abschnitt); display: flex; align-items: flex-end; overflow: hidden; background: #000; }
-  .insta img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .insta::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 30%, rgb(0 0 0 / .85) 85%); }
-  .insta div { position: relative; z-index: 1; padding: 0 var(--rand) 84px; }
-  .insta p { max-width: var(--zeile); margin: var(--luft) 0; }
+  .bildflaeche { position: relative; height: 92vh; height: 92svh; min-height: 480px; display: flex; align-items: flex-end; overflow: hidden; background: #000; }
+  .bildflaeche img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .bildflaeche::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 30%, rgb(0 0 0 / .85) 85%); }
+  .bildflaeche div { position: relative; z-index: 1; padding: 0 var(--rand) 84px; }
+  .bildflaeche p { max-width: var(--zeile); margin: var(--luft) 0; }
 
-  .formatkopf { background: #000; padding: var(--abschnitt) var(--rand) calc(var(--abschnitt) / 2); }
-  .formatkopf p { max-width: var(--zeile); margin-top: var(--luft); }
+  .insta { margin-top: var(--abschnitt); }
+  /* Eigener Bildschirm mit Foto, die Formate schieben sich darüber */
+  .formatkopf { position: sticky; top: 0; height: 100vh; height: 100svh; margin-bottom: 20vh; }
+  .formatkopf img { object-position: 50% 45%; }
   #formate::after { content: ""; display: block; height: 40vh; }
 
   .partner { position: relative; background: #000; padding: var(--abschnitt) var(--rand); }
@@ -262,8 +268,8 @@ const t = terminTeile(termine);
     .partner li { grid-template-columns: 1.25fr 1fr; align-items: center; column-gap: 24px; }
     .kontakt { grid-template-columns: 1fr 1fr; column-gap: 5vw; }
     .insta img { object-position: 50% 40%; }
-    .insta div { padding-bottom: 72px; }
-    .insta::after { background: linear-gradient(80deg, rgb(0 0 0 / .8), transparent 65%); }
+    .bildflaeche div { padding-bottom: 72px; }
+    .bildflaeche::after { background: linear-gradient(80deg, rgb(0 0 0 / .8), transparent 65%); }
     #leiste { inset: auto var(--rand) 24px auto; }
   }
   @media (prefers-reduced-motion: reduce) { #leiste { transition: none; } }

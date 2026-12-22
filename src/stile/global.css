@@ -12,7 +12,7 @@
   --titel-2: 18.5vw;              /* Name eines Formats, Titel der Unterseiten */
   --titel-3: 2.75rem;             /* Einträge in Listen */
   --text: 1.0625rem;
-  --satz: 13.4vw;                 /* der Satz über uns */
+  --satz: 1.45rem;                /* der Satz über uns */
   --abschnitt: 88px;              /* Abstand oben und unten in jedem Bereich */
   --luft: 24px;                   /* zwischen Überschrift, Text und Button */
   --zeile: 36ch;                  /* Textbreite */
@@ -20,7 +20,7 @@
 }
 
 @media (min-width: 900px) {
-  :root { --rand: 7vw; --titel-1: min(8.4vw, 10rem, 17svh); --titel-2: min(11vw, 13rem, 23svh); --titel-3: 2.6rem; --text: clamp(1.0625rem, 1.2vw, 1.5rem); --satz: min(6.5vw, 8rem, 11.5svh); --abschnitt: 112px; --luft: 28px; }
+  :root { --rand: 7vw; --titel-1: min(8.4vw, 10rem, 17svh); --titel-2: min(7.6vw, 9rem, 15.5svh); --titel-3: 2.6rem; --text: clamp(1.0625rem, 1.2vw, 1.5rem); --satz: clamp(1.6rem, 2.35vw, 3rem); --abschnitt: 112px; --luft: 28px; }
 }
 
 *, *::before, *::after { box-sizing: border-box; }

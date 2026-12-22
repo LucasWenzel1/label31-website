@@ -7,7 +7,7 @@ const { titel } = Astro.props;
 ---
 <Grund titel={`${titel} | LABEL.31`} noindex>
   <main>
-    <a class="heim" href="/"><Marke /></a>
+    <a class="heim" href="/" aria-label="LABEL.31, zur Startseite"><Marke /></a>
     <h1 class="riesig titel-2">{titel}</h1>
     <div class="text"><slot /></div>
   </main>
@@ -16,9 +16,7 @@ const { titel } = Astro.props;
 </Grund>
 <style>
   main { background: #000; color: #fff; padding: 14px var(--rand) var(--abschnitt); }
-  .heim { display: inline-flex; align-items: center; gap: 10px; }
-  .heim :global(.kugel) { width: clamp(38px, 3.4vw, 50px); }
-  .heim :global(svg:not(.kugel)) { width: clamp(140px, 13vw, 200px); }
+  .heim { display: inline-block; }
   h1 { margin: var(--abschnitt) 0 var(--luft); overflow-wrap: anywhere; }
   .text { max-width: 68ch; overflow-wrap: break-word; }
   .text { font-size: 1.0625rem; }

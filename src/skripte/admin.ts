@@ -1,5 +1,8 @@
 import type { Termin } from "../inhalte/termine";
 import type { Foto } from "../vorlagen/fotos";
+import { mitAdressen } from "../vorlagen/termine";
+import { ende } from "../inhalte/zeit";
+import { farbenAus } from "./farben";
 
 interface Antwort { stand: number; termine: Termin[]; bilder: Foto[]; fehler?: string }
 
@@ -47,7 +50,14 @@ function zeigeAnmeldung() {
 function zeige(d: Antwort) {
   stand = d.stand;
   fotos = d.bilder;
-  $("termine").replaceChildren(...[...d.termine].sort((a, b) => a.datum.localeCompare(b.datum)).map((t) => terminFeld(t)));
+  const seiten = mitAdressen(d.termine);
+  $("termine").replaceChildren(...[...d.termine].sort((a, b) => Number(vorbei(a.datum)) - Number(vorbei(b.datum)) || a.datum.localeCompare(b.datum)).map((t) => {
+    const el = terminFeld(t);
+    const seite = seiten.find((s) => s.name === t.name && s.datum === t.datum && s.einlass === t.einlass)?.seite;
+    const link = el.querySelector<HTMLAnchorElement>(".ansehen")!;
+    if (seite) { link.href = seite; link.hidden = false; }
+    return el;
+  }));
   zeigeFotos();
   $("anmeldung").hidden = $("einrichtung").hidden = true;
   $("bereich").hidden = $("fuss").hidden = $("abmelden").hidden = false;
@@ -57,10 +67,11 @@ function zeige(d: Antwort) {
 type Eingabe = HTMLInputElement | HTMLTextAreaElement;
 const feld = (el: Element, name: string) => el.querySelector<Eingabe>(`[data-feld="${name}"]`)!;
 
+const vorbei = (datum: string) => ende(datum).getTime() < Date.now();
 function terminFeld(t: Termin): HTMLElement {
   const el = (vorlage.content.cloneNode(true) as DocumentFragment).firstElementChild as HTMLDetailsElement;
   for (const n of ["name", "zusatz", "datum", "einlass", "ort", "adresse", "info", "details", "tickets"] as const) feld(el, n).value = t[n] ?? "";
-  feld(el, "gross").value = t.gross.join("\n");
+  feld(el, "gross").value = (t.gross ?? []).join("\n");
   feld(el, "lineup").value = (t.lineup ?? []).join("\n");
   (feld(el, "frei") as HTMLInputElement).checked = !!t.frei;
   feld(el, "farbe0").value = t.farben[0];
@@ -68,9 +79,37 @@ function terminFeld(t: Termin): HTMLElement {
   (feld(el, "ausverkauft") as HTMLInputElement).checked = !!t.ausverkauft;
   const uebersicht = () => {
     const [j, m, tag] = feld(el, "datum").value.split("-");
-    el.querySelector(".uebersicht")!.textContent = `${tag ? `${tag}.${m}.${j}` : "Ohne Datum"}, ${feld(el, "name").value || "Neuer Termin"}`;
+    el.querySelector(".uebersicht")!.textContent = `${tag ? `${tag}.${m}.${j}` : "Ohne Datum"}, ${feld(el, "name").value || "Neuer Termin"}${tag && vorbei(feld(el, "datum").value) ? " (vorbei, nicht mehr auf der Website)" : ""}`;
   };
   uebersicht();
+
+  const bild = el.querySelector<HTMLImageElement>(".flyer img")!;
+  const bildweg = el.querySelector<HTMLButtonElement>(".bildweg")!;
+  const zeigeBild = (id: string, quelle: string) => {
+    if (id) el.dataset.bild = id; else delete el.dataset.bild;
+    bild.hidden = bildweg.hidden = !id;
+    if (id) bild.src = quelle;
+  };
+  zeigeBild(t.bild ?? "", `/foto/${t.bild}/mittel`);
+  bildweg.addEventListener("click", () => { zeigeBild("", ""); geaendert(true); });
+  el.querySelector<HTMLInputElement>(".flyer input")!.addEventListener("change", (e) => {
+    const wahl = e.target as HTMLInputElement;
+    const datei = wahl.files?.[0];
+    if (!datei) return;
+    void mit(null, async () => {
+      $("stand").textContent = "Bild wird hochgeladen";
+      const form = await verkleinere(datei);
+      const { id } = await hole<{ id: string }>("foto", { method: "POST", body: form });
+      zeigeBild(id, URL.createObjectURL(form.get("mittel") as File));
+      const farben = await farbenAus(form.get("kachel") as File);
+      if (farben) [feld(el, "farbe0").value, feld(el, "farbe1").value] = farben;
+    }).then(() => { wahl.value = ""; geaendert(true); });
+  });
+  el.querySelector(".kopieren")!.addEventListener("click", () => {
+    const { bild: _, tickets: __, ausverkauft: ___, ...rest } = leseTermin(el);
+    neuerTermin({ ...rest, datum: "" });
+  });
+
   el.addEventListener("input", () => { uebersicht(); geaendert(true); });
   el.querySelector(".loeschen")!.addEventListener("click", () => {
     if (confirm("Diesen Termin löschen?")) { el.remove(); geaendert(true); }
@@ -78,10 +117,11 @@ function terminFeld(t: Termin): HTMLElement {
   return el;
 }
 
-const leseTermin = (el: Element): Termin => ({
+const leseTermin = (el: HTMLElement): Termin => ({
+  bild: el.dataset.bild,
   name: feld(el, "name").value,
-  gross: feld(el, "gross").value.split("\n"),
-  zusatz: feld(el, "zusatz").value,
+  gross: feld(el, "gross").value.split("\n").filter((z) => z.trim()),
+  zusatz: feld(el, "zusatz").value || undefined,
   datum: feld(el, "datum").value,
   einlass: feld(el, "einlass").value,
   ort: feld(el, "ort").value,
@@ -182,13 +222,20 @@ passwortForm("passwort-aendern", "passwort", () => ({}), async () => { $("stand"
 
 $("abmelden").addEventListener("click", () => void mit(null, async () => { await hole("abmelden", { method: "POST" }); geaendert(false); location.reload(); }));
 
-$("termin-neu").addEventListener("click", () => {
-  const el = terminFeld({ name: "", gross: [], datum: "", einlass: "20:00", ort: "Darmstadt", info: "", tickets: "", farben: ["#ECFF1A", "#FFD0DE"] }) as HTMLDetailsElement;
+/** Farben von früheren Flyern. Neue Termine bekommen der Reihe nach eine davon, bis ein Bild eigene mitbringt. */
+const FARBEN: [string, string][] = [["#ECFF1A", "#FFD0DE"], ["#FF5CAB", "#FFFFFF"], ["#FFAB36", "#FFFFFF"], ["#D0ACFF", "#FFFFFF"], ["#EF8DB0", "#FFFFFF"]];
+
+function neuerTermin(t: Termin) {
+  const el = terminFeld(t) as HTMLDetailsElement;
   el.open = true;
   $("termine").prepend(el);
-  feld(el, "name").focus();
+  el.scrollIntoView();
+  feld(el, t.name ? "datum" : "name").focus();
   geaendert(true);
-});
+}
+$("termin-neu").addEventListener("click", () => neuerTermin({
+  name: "", datum: "", einlass: "20:00", ort: "Darmstadt", info: "", farben: FARBEN[document.querySelectorAll(".termin").length % FARBEN.length]!,
+}));
 
 $("foto-wahl").addEventListener("change", (e) => {
   const wahl = e.target as HTMLInputElement;
@@ -209,7 +256,7 @@ $("foto-wahl").addEventListener("change", (e) => {
 $("speichern").addEventListener("click", (e) => void mit(e.currentTarget as HTMLButtonElement, async () => {
   const d = await hole("inhalt", {
     method: "PUT",
-    body: JSON.stringify({ stand, termine: [...document.querySelectorAll(".termin")].map(leseTermin), fotos: fotos.map(({ id, alt }) => ({ id, alt })) }),
+    body: JSON.stringify({ stand, termine: [...document.querySelectorAll<HTMLElement>(".termin")].map(leseTermin), fotos: fotos.map(({ id, alt }) => ({ id, alt })) }),
   });
   zeige(d);
   geaendert(false, "Gespeichert und live");

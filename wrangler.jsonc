@@ -10,8 +10,8 @@
     "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page",
-    // Nur Startseite, Formular, Pflegebereich und hochgeladene Fotos laufen durch den Worker.
-    "run_worker_first": ["/", "/api/*", "/foto/*"]
+    // Nur Startseite, Eventseiten, Formular, Pflegebereich und hochgeladene Fotos laufen durch den Worker.
+    "run_worker_first": ["/", "/event", "/events", "/events/*", "/sitemap.xml", "/api/*", "/foto/*"]
   },
   // Termine, Fotoliste und Anmeldungen. Tabellen: datenbank/schema.sql
   "d1_databases": [{ "binding": "DB", "database_name": "label31", "database_id": "550d7cc3-8697-42b1-84d6-f85d787876f0" }],
@@ -33,5 +33,7 @@
       { "name": "FORMULAR_LIMIT", "namespace_id": "3102", "simple": { "limit": 3, "period": 60 } }
     ]
   },
+  // Täglich alte Termine löschen (worker/index.ts, scheduled)
+  "triggers": { "crons": ["15 7 * * *"] },
   "observability": { "enabled": true }
 }

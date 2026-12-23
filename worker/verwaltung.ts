@@ -1,5 +1,5 @@
 import { kontakt } from "../src/inhalte/kontakt";
-import { GROESSEN, ladeInhalt, vergissInhalt, pruefe, speichereInhalt } from "./inhalt";
+import { GROESSEN, ladeInhalt, loescheUnbenutzte, vergissInhalt, pruefe, speichereInhalt } from "./inhalt";
 import { antwort, gleicheHerkunft, type Env } from "./umgebung";
 
 const COOKIE = "__Host-l31";
@@ -126,8 +126,7 @@ async function speichern(request: Request, env: Env): Promise<Response> {
   const stand = await speichereInhalt(env, neu);
   await vergissInhalt(request); // eigene Änderung sofort sehen
   if (stand === null) return antwort({ fehler: "Jemand anders hat gerade gespeichert. Lade die Seite neu und trag deine Änderung noch mal ein." }, 409);
-  const weg = vorher.fotos.filter((f) => f.id.startsWith("u-") && !neu.fotos.some((n) => n.id === f.id));
-  await Promise.all(weg.flatMap((f) => GROESSEN.map((g) => env.FOTOS.delete(`${f.id}/${g}`))));
+  await loescheUnbenutzte(env, vorher, neu);
   return antwort(await ladeInhalt(env));
 }
 

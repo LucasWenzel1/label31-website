@@ -1,5 +1,6 @@
 import { termine as startTermine, type Termin } from "../src/inhalte/termine";
 import type { Foto } from "../src/vorlagen/fotos";
+import { ende } from "../src/inhalte/zeit";
 import type { Env } from "./umgebung";
 
 /** Hochgeladene Fotos beginnen mit "u-" und liegen im KV, alle anderen kommen aus dem Repo. */
@@ -62,6 +63,29 @@ export async function speichereInhalt(env: Env, neu: Inhalt): Promise<number | n
   return meta.changes ? stand : null;
 }
 
+const hochgeladen = (i: Pick<Inhalt, "termine" | "fotos">) =>
+  [...i.fotos.map((f) => f.id), ...i.termine.map((t) => t.bild ?? "")].filter((id) => id.startsWith("u-"));
+
+/** Löscht hochgeladene Bilder, die nach einer Änderung nirgends mehr vorkommen. */
+export async function loescheUnbenutzte(env: Env, vorher: Pick<Inhalt, "termine" | "fotos">, nachher: Pick<Inhalt, "termine" | "fotos">) {
+  const noch = new Set(hochgeladen(nachher));
+  const weg = hochgeladen(vorher).filter((id) => !noch.has(id));
+  await Promise.all(weg.flatMap((id) => GROESSEN.map((g) => env.FOTOS.delete(`${id}/${g}`))));
+}
+
+export const BEHALTEN = 30 * 864e5;
+export const ohneAlte = (termine: Termin[], jetzt = Date.now()) => termine.filter((t) => ende(t.datum).getTime() + BEHALTEN > jetzt);
+
+export async function raeumeAlteTermine(env: Env): Promise<void> {
+  const zeile = await liesZeile(env);
+  if (!zeile) return;
+  const vorher = JSON.parse(zeile.json) as Omit<Inhalt, "stand">;
+  const nachher = { ...vorher, termine: ohneAlte(vorher.termine) };
+  if (nachher.termine.length === vorher.termine.length) return;
+  // Speichert gerade jemand, bleibt alles, wie es ist. Morgen ist der nächste Versuch.
+  if (await speichereInhalt(env, { ...nachher, stand: zeile.stand })) await loescheUnbenutzte(env, vorher, nachher);
+}
+
 export const GROESSEN = ["gross", "mittel", "kachel"] as const;
 
 export async function liefereFoto(pfad: string, env: Env): Promise<Response> {
@@ -84,7 +108,6 @@ export function pruefe(roh: unknown): Inhalt | string {
     const name = text(t.name, 80);
     if (!name) return "Bei einem Termin fehlt der Name.";
     const gross = (Array.isArray(t.gross) ? t.gross : []).map((z) => text(z, 14)).filter(Boolean).slice(0, 3);
-    if (!gross.length) return `${name}: Es fehlt der große Titel.`;
     const datum = text(t.datum, 10);
     if (!/^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(datum)) return `${name}: Das Datum fehlt.`;
     const einlass = text(t.einlass, 5);
@@ -95,7 +118,9 @@ export function pruefe(roh: unknown): Inhalt | string {
     const farben = (Array.isArray(t.farben) ? t.farben : []).map((f) => text(f, 7));
     if (farben.length !== 2 || !farben.every((f) => /^#[0-9a-f]{6}$/i.test(f))) return `${name}: Bitte zwei Farben wählen.`;
     termine.push({
-      name, gross, datum, einlass,
+      name, datum, einlass,
+      gross: gross.length ? gross : undefined,
+      bild: /^u-[a-z0-9]{16}$/.test(text(t.bild, 20)) ? text(t.bild, 20) : undefined,
       tickets: tickets || undefined,
       ort: text(t.ort, 80) || "Darmstadt",
       info: text(t.info, 200),

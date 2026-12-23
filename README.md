@@ -46,3 +46,9 @@ Die eigene Subdomain hält das normale Postfach (Microsoft 365) aus der Sache ra
 
 ## Eventseiten
 Jeder Termin aus `/admin` bekommt automatisch `/events/<name>` mit Infos, Line-up, Ort und Tickets. Der Link eignet sich zum Teilen. Nach der Party führt er auf die Startseite.
+
+## Was von selbst passiert
+- Pflicht sind nur Name, Datum und Uhrzeit. Ohne Ort steht dort „Darmstadt“. Text, Teaserbild, Line-up und Tickets sind freiwillig, fehlt etwas, fällt der Teil weg.
+- Der große Titel entsteht aus dem Namen, die Farben kommen aus dem Teaserbild. Zu dunkle Farben werden aufgehellt.
+- Am Morgen nach der Party um 8 Uhr verschwindet der Termin von der Startseite und aus der Sitemap, die Eventseite führt zur Startseite. Nach 30 Tagen löscht ein täglicher Lauf ihn samt Bild.
+- `npm run build` prüft das alles mit (`tests/`). Schlägt etwas fehl, geht die neue Version nicht live.

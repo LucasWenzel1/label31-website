@@ -33,5 +33,7 @@
       { "name": "FORMULAR_LIMIT", "namespace_id": "3102", "simple": { "limit": 3, "period": 60 } }
     ]
   },
+  // Täglich alte Termine löschen (worker/index.ts, scheduled)
+  "triggers": { "crons": ["15 7 * * *"] },
   "observability": { "enabled": true }
 }

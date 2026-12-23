@@ -38,7 +38,7 @@ import Schriftzug from "../komponenten/Schriftzug.astro";
     <div id="bereich" hidden>
       <section>
         <div class="kopf"><h1>Termine</h1><button type="button" class="knopf klein" id="termin-neu">Neuer Termin</button></div>
-        <p>Der nächste Termin steht automatisch groß auf der Startseite. Vergangene verschwinden am Morgen danach um 8 Uhr.</p>
+        <p>Der nächste Termin steht automatisch groß auf der Startseite. Vergangene verschwinden am Morgen danach um 8 Uhr von der Website und werden 30 Tage später gelöscht.</p>
         <div id="termine"></div>
       </section>
       <section>
@@ -67,24 +67,38 @@ import Schriftzug from "../komponenten/Schriftzug.astro";
       <summary><span class="uebersicht"></span></summary>
       <div class="felder">
         <label>Name<input data-feld="name" maxlength="80" placeholder="HomeSession Vol. 6" /></label>
-        <label>Großer Titel, eine Zeile pro Wort<textarea data-feld="gross" rows="2" placeholder={"Home\nSession"}></textarea></label>
-        <label>Zusatz unter dem Titel (optional)<input data-feld="zusatz" maxlength="20" placeholder="Vol. 6" /></label>
         <div class="paar">
           <label>Datum<input data-feld="datum" type="date" /></label>
           <label>Beginn<input data-feld="einlass" type="time" /></label>
         </div>
-        <label>Ort<input data-feld="ort" maxlength="80" /></label>
-        <label>Adresse (optional, für den Link zur Karte)<input data-feld="adresse" maxlength="120" placeholder="Straße und Hausnummer" /></label>
-        <label>Kurze Info<textarea data-feld="info" rows="3" maxlength="200"></textarea></label>
-        <label>Line-up (optional), ein Name pro Zeile<textarea data-feld="lineup" rows="5"></textarea></label>
-        <label>Weitere Infos (optional), stehen auf der Eventseite<textarea data-feld="details" rows="4" maxlength="1500"></textarea></label>
-        <label>Ticket-Link (leer lassen, wenn es keine Tickets gibt)<input data-feld="tickets" type="url" inputmode="url" placeholder="https://" /></label>
-        <div class="paar">
-          <label>Flyerfarbe kräftig<input data-feld="farbe0" type="color" /></label>
-          <label>Flyerfarbe hell<input data-feld="farbe1" type="color" /></label>
+        <label>Ort<input data-feld="ort" maxlength="80" placeholder="Darmstadt" /></label>
+        <p class="hinweis">Mehr braucht es nicht. Alles Weitere ist freiwillig, was fehlt, lässt die Seite einfach weg.</p>
+        <label>Kurzer Text<textarea data-feld="info" rows="3" maxlength="200"></textarea></label>
+        <div class="flyer">
+          <img alt="Teaserbild" hidden />
+          <label class="knopf klein">Teaserbild oder Flyer wählen<input type="file" accept="image/*" hidden /></label>
+          <button type="button" class="link bildweg" hidden>Bild entfernen</button>
         </div>
+        <label>Ticket-Link<input data-feld="tickets" type="url" inputmode="url" placeholder="https://" /></label>
         <label class="haken"><input data-feld="frei" type="checkbox" />Eintritt frei</label>
         <label class="haken"><input data-feld="ausverkauft" type="checkbox" />Ausverkauft</label>
+        <label>Line-up, ein Name pro Zeile<textarea data-feld="lineup" rows="4"></textarea></label>
+        <details class="feinheiten">
+          <summary>Feinheiten</summary>
+          <div class="felder">
+            <label>Adresse, für den Link zur Karte<input data-feld="adresse" maxlength="120" placeholder="Straße und Hausnummer" /></label>
+            <label>Weitere Infos auf der Eventseite<textarea data-feld="details" rows="4" maxlength="1500"></textarea></label>
+            <div class="paar">
+              <label>Farbe kräftig<input data-feld="farbe0" type="color" /></label>
+              <label>Farbe hell<input data-feld="farbe1" type="color" /></label>
+            </div>
+            <p class="hinweis">Die Farben kommen automatisch aus dem Bild. Der große Titel entsteht aus dem Namen, nur wenn er dir nicht gefällt, trag ihn hier selbst ein.</p>
+            <label>Großer Titel, eine Zeile pro Wort<textarea data-feld="gross" rows="2" placeholder="automatisch"></textarea></label>
+            <label>Zusatz unter dem Titel<input data-feld="zusatz" maxlength="20" placeholder="automatisch" /></label>
+          </div>
+        </details>
+        <p><a class="ansehen" target="_blank" hidden>Eventseite öffnen</a></p>
+        <button type="button" class="link kopieren">Als neuen Termin kopieren</button>
         <button type="button" class="link loeschen">Termin löschen</button>
       </div>
     </details>
@@ -119,7 +133,13 @@ import Schriftzug from "../komponenten/Schriftzug.astro";
   .paar > * { min-width: 0; }
   #pflege .haken { font-weight: 600; display: flex; align-items: center; gap: 12px; min-height: 48px; }
   .haken input { width: 24px; height: 24px; accent-color: #fff; }
-  .loeschen { justify-self: start; }
+  .loeschen, .kopieren { justify-self: start; }
+  .hinweis { max-width: 58ch; }
+  .flyer { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+  .flyer img { width: 110px; height: auto; }
+  .flyer img[hidden], .flyer .link[hidden] { display: none; }
+  #pflege .feinheiten > summary { min-height: 48px; justify-content: flex-start; text-decoration: underline; text-underline-offset: .2em; }
+  #pflege .feinheiten > summary::after { content: none; }
   #fotos { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 20px 12px; }
   #fotos img { width: 100%; aspect-ratio: 1; object-fit: cover; }
   #fotos input { margin-top: 6px; font-size: 1rem; }

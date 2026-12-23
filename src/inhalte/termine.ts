@@ -1,7 +1,7 @@
 export interface Termin {
   name: string;
-  /** So steht der Name groß auf dem ersten Bildschirm, eine Zeile je Eintrag */
-  gross: string[];
+  /** Große Zeilen auf dem ersten Bildschirm. Leer: werden aus dem Namen gebildet (titel.ts) */
+  gross?: string[];
   /** Kleiner darunter in der Flyerfarbe, z. B. "Vol. 5" */
   zusatz?: string;
   /** JJJJ-MM-TT */
@@ -20,6 +20,8 @@ export interface Termin {
   tickets?: string;
   frei?: boolean;
   ausverkauft?: boolean;
+  /** Flyer oder Teaserbild, über /admin hochgeladen ("u-...") */
+  bild?: string;
   /** Die zwei Farben vom Flyer: [kräftig, hell] */
   farben: [string, string];
 }

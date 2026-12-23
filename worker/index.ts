@@ -1,6 +1,6 @@
 import { fotoTeile } from "../src/vorlagen/fotos";
 import { eventTeile, findeTermin, mitAdressen, terminTeile } from "../src/vorlagen/termine";
-import { ladeInhalt, liefereFoto, schnelleZeile } from "./inhalt";
+import { ladeInhalt, liefereFoto, raeumeAlteTermine, schnelleZeile } from "./inhalt";
 import { nachricht } from "./kontakt";
 import { mitBeispielen } from "./beispiele";
 import { antwort, gleicheHerkunft, type Env } from "./umgebung";
@@ -18,6 +18,10 @@ export default {
     if (pathname === "/api/kontakt" && request.method === "POST") return nachricht(request, env);
     if (pathname.startsWith("/api/")) return antwort({ fehler: "Nicht gefunden." }, 404);
     return env.ASSETS.fetch(request);
+  },
+  /** Jeden Morgen: Termine löschen, die seit 30 Tagen vorbei sind. Unsichtbar sind sie schon ab 8 Uhr am Tag danach. */
+  async scheduled(_ereignis, env) {
+    await raeumeAlteTermine(env);
   },
 } satisfies ExportedHandler<Env>;
 
@@ -74,6 +78,7 @@ async function eventseite(request: Request, env: Env, ctx: ExecutionContext, pfa
     .on('meta[property="og:title"]', wert("content", e.titel))
     .on('meta[property="og:url"]', wert("content", adresse))
     .on('link[rel="canonical"]', wert("href", adresse))
+    .on('meta[property="og:image"]', { element: (el) => { if (e.bild) el.setAttribute("content", e.bild); } })
     .on("#akzent", setze(e.akzent))
     .on("#eventdaten", setze(e.daten))
     .on("#kopf", setze(e.kopf))
@@ -88,7 +93,7 @@ async function sitemap(request: Request, env: Env, ctx: ExecutionContext): Promi
   const { termine } = await ladeInhalt(env, await schnelleZeile(request, env, ctx));
   const orte = ["/", ...mitAdressen(termine).map((t) => t.seite)].map((s) => `  <url><loc>https://labelthirtyone.com${s}</loc></url>`);
   return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${orte.join("\n")}\n</urlset>\n`, {
-    headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" },
+    headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=300" },
   });
 }
 

@@ -1,0 +1,11 @@
+# Adressen der alten Squarespace-Seite, damit alte Links und Google-Treffer weiter ankommen
+/home / 301
+/events / 301
+/events/* / 301
+/artists /#wir 301
+/artists/* /#wir 301
+/kontakt /#kontakt 301
+/404-fehlerseite / 301
+# Vorläufig: sobald der Shop öffentlich ist, auf https://shop.labelthirtyone.com umstellen
+/shop / 302
+/shop/* / 302

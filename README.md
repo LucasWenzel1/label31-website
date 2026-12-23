@@ -40,3 +40,6 @@ npm run preview  # mit Worker, wie bei Cloudflare
 
 Formular und Anmeldecodes gehen über Cloudflare Email Service von `website@mail.labelthirtyone.com` an `info@labelthirtyone.com`.
 Die eigene Subdomain hält das normale Postfach (Microsoft 365) aus der Sache raus. Die Zieladresse muss bei Cloudflare bestätigt sein.
+
+## Alte Adressen
+`public/_redirects` leitet die Seiten der früheren Squarespace-Seite weiter. `/shop` zeigt vorläufig auf die Startseite und kommt auf `https://shop.labelthirtyone.com`, sobald der Shop öffentlich ist.

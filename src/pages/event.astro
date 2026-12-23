@@ -1,0 +1,60 @@
+---
+// Hülle für die Eventseiten. Der Worker füllt sie unter /events/<name> mit dem Termin aus /admin.
+import { Image } from "astro:assets";
+import Grund from "../layouts/Grund.astro";
+import Banner from "../komponenten/Banner.astro";
+import Fuss from "../komponenten/Fuss.astro";
+import Marke from "../komponenten/Marke.astro";
+import start from "../bilder/start.jpg";
+import auftakt from "../bilder/formate/auftakt.jpg";
+---
+<Grund titel="Party | LABEL.31">
+  <Fragment slot="head">
+    <style is:inline id="akzent"></style>
+    <script is:inline type="application/ld+json" id="eventdaten"></script>
+  </Fragment>
+  <main>
+    <section class="oben">
+      <picture>
+        <Image class="schmal" src={auftakt} alt="" widths={[780, 1200]} sizes="100vw" quality={62} loading="eager" />
+        <Image class="breit" src={start} alt="" widths={[1600, 2400]} sizes="100vw" quality={62} />
+      </picture>
+      <a class="heim" href="/" aria-label="LABEL.31, zur Startseite"><Marke /></a>
+      <div id="kopf"></div>
+    </section>
+    <section id="einzelheiten"></section>
+    <nav id="weitere" aria-label="Weitere Termine"></nav>
+    <p class="zurueck"><a href="/">Mehr über LABEL.31</a></p>
+  </main>
+  <Fuss />
+  <Banner />
+</Grund>
+<style is:global>
+  .oben { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 40px; min-height: 86vh; min-height: 86svh; padding: calc(14px + env(safe-area-inset-top)) var(--rand) 28px; background: #000; overflow: hidden; }
+  .oben picture img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .oben picture .breit { display: none; }
+  .oben::before { content: ""; position: absolute; z-index: 1; inset: 0; background: linear-gradient(rgb(0 0 0 / .55), transparent 25%, transparent 35%, rgb(0 0 0 / .9) 85%); }
+  .oben picture { position: absolute; inset: 0; }
+  .oben > :is(a, div) { position: relative; z-index: 2; }
+  .heim { align-self: flex-start; }
+  #kopf h1 span { display: block; font-size: min(32vw, 17svh, calc(92vw / (var(--z, 10) * .43))); }
+  #kopf em { display: block; margin-top: .1em; color: var(--a); font-size: min(14vw, 8svh); }
+  .wann { display: table; background: var(--b); color: var(--b-schrift); border-radius: 99px; padding: 7px 18px; margin: 16px 0 18px; font-weight: 600; }
+  #kopf .knopf { width: 100%; }
+  #einzelheiten { display: grid; gap: 40px; padding: calc(var(--abschnitt) * .6) var(--rand); }
+  #einzelheiten p { max-width: 46ch; margin-bottom: 14px; }
+  #einzelheiten h2, #weitere h2 { color: var(--a); font-size: 1.25rem; font-weight: 600; margin: 24px 0 6px; }
+  #einzelheiten div > h2:first-child, #weitere h2 { margin-top: 0; }
+  #einzelheiten ul { font-size: min(11vw, 3.6rem); line-height: 1.08; }
+  #weitere:not(:empty) { padding: 0 var(--rand) 24px; }
+  #weitere a, .zurueck a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+  .zurueck { padding: 0 var(--rand) var(--abschnitt); }
+  @media (min-width: 900px) {
+    .oben picture .schmal { display: none; }
+    .oben picture .breit { display: block; }
+    #kopf h1 span { font-size: min(10.5vw, 19svh, calc(50vw / (var(--z, 10) * .43))); }
+    #kopf em { font-size: min(5vw, 9svh); }
+    #kopf .knopf { width: auto; min-width: 260px; }
+    #einzelheiten { grid-template-columns: 1fr 1fr; column-gap: 5vw; }
+  }
+</style>

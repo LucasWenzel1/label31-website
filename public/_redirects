@@ -1,7 +1,6 @@
 # Adressen der alten Squarespace-Seite, damit alte Links und Google-Treffer weiter ankommen
 /home / 301
-/events / 301
-/events/* / 301
+# /events und /events/... beantwortet der Worker (eigene Seite je Termin)
 /artists /#wir 301
 /artists/* /#wir 301
 /kontakt /#kontakt 301

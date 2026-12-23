@@ -18,12 +18,19 @@ import { terminTeile } from "../vorlagen/termine";
 
 // Stand vom Build. Der Worker ersetzt Termine und Fotos bei jedem Aufruf durch die aktuellen.
 const t = terminTeile(termine);
+// Wer wir sind, für Suchmaschinen. Die Termine stehen auf ihren eigenen Seiten unter /events/.
+const verein = {
+  "@context": "https://schema.org", "@type": "Organization", name: "LABEL.31", alternateName: "label.thirtyone",
+  url: "https://labelthirtyone.com/", logo: "https://labelthirtyone.com/apple-touch-icon.png", email: kontakt.mail,
+  description: "Elektronische Partys aus Darmstadt: HomeSession, Face 2 Face, Takeover und Daydrinking.",
+  address: { "@type": "PostalAddress", addressLocality: "Darmstadt", addressCountry: "DE" }, sameAs: [kontakt.instagram],
+};
 ---
 <Grund titel="LABEL.31 | Elektronische Partys in Darmstadt">
   <Fragment slot="head">
     <link rel="preload" as="image" href="/media/hero-poster.webp" fetchpriority="high" media="(max-width: 899px)" />
     <style is:inline id="akzent" set:html={t.akzent}></style>
-    <script is:inline type="application/ld+json" id="termindaten" set:html={t.daten} />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(verein)} />
   </Fragment>
   <Kopf />
   <main>
@@ -120,11 +127,6 @@ const t = terminTeile(termine);
     document.querySelectorAll("#termine, #kontakt, footer").forEach((s) => wache.observe(s));
   }
 
-  // Infos zur nächsten Party
-  const infos = document.querySelector<HTMLDialogElement>("#infos");
-  document.querySelector("[data-infos]")?.addEventListener("click", () => infos?.showModal());
-  infos?.addEventListener("click", (e) => { if (e.target === infos || (e.target as Element).closest("[data-zu]")) infos.close(); });
-
   const formular = document.querySelector<HTMLFormElement>("#formular")!;
   const meldung = document.querySelector<HTMLElement>("#rueckmeldung")!;
   document.querySelectorAll<HTMLElement>("[data-betreff]").forEach((a) =>
@@ -193,10 +195,7 @@ const t = terminTeile(termine);
   .infos p { max-width: 46ch; margin-bottom: 14px; }
   .infos ul { font-size: 2.2rem; line-height: 1.14; margin-top: 8px; }
   .danach .infos { padding: 6px var(--rand) 28px; }
-  .textlink { min-height: 44px; padding: 0; border: 0; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; }
-  #infos { width: min(calc(100% - 32px), 760px); max-height: calc(100% - 32px); margin: auto; border: 0; padding: clamp(22px, 6vw, 40px); background: var(--a); color: var(--a-schrift); --knopf: var(--a-schrift); --knopf-schrift: var(--a); }
-  #infos::backdrop { background: rgb(0 0 0 / .72); }
-  #infos .knopf { margin-top: 20px; }
+  .textlink { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
   @supports (interpolate-size: allow-keywords) {
     @media (prefers-reduced-motion: no-preference) {
       .danach details { interpolate-size: allow-keywords; }

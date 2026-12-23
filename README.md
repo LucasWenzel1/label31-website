@@ -43,3 +43,6 @@ Die eigene Subdomain hält das normale Postfach (Microsoft 365) aus der Sache ra
 
 ## Alte Adressen
 `public/_redirects` leitet die Seiten der früheren Squarespace-Seite weiter. `/shop` zeigt vorläufig auf die Startseite und kommt auf `https://shop.labelthirtyone.com`, sobald der Shop öffentlich ist.
+
+## Eventseiten
+Jeder Termin aus `/admin` bekommt automatisch `/events/<name>` mit Infos, Line-up, Ort und Tickets. Der Link eignet sich zum Teilen. Nach der Party führt er auf die Startseite.

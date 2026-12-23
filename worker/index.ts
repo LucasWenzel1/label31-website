@@ -1,5 +1,5 @@
 import { fotoTeile } from "../src/vorlagen/fotos";
-import { terminTeile } from "../src/vorlagen/termine";
+import { eventTeile, findeTermin, mitAdressen, terminTeile } from "../src/vorlagen/termine";
 import { ladeInhalt, liefereFoto, schnelleZeile } from "./inhalt";
 import { nachricht } from "./kontakt";
 import { mitBeispielen } from "./beispiele";
@@ -10,6 +10,8 @@ export default {
   async fetch(request, env, ctx): Promise<Response> {
     const { pathname } = new URL(request.url);
     if (pathname === "/") return startseite(request, env, ctx);
+    if (pathname === "/sitemap.xml") return sitemap(request, env, ctx);
+    if (/^\/events?(\/|$)/.test(pathname)) return eventseite(request, env, ctx, pathname);
     if (pathname.startsWith("/foto/")) return liefereFoto(pathname, env);
     if (pathname.startsWith("/api/admin/")) return verwaltung(request, env, pathname);
     if (pathname === "/api/widerruf" && request.method === "POST") return widerruf(request);
@@ -36,19 +38,58 @@ async function startseite(request: Request, env: Env, ctx: ExecutionContext): Pr
   const zeigeBeispiele = env.BEISPIELE && new URL(request.url).searchParams.has("beispiele");
   const t = terminTeile(zeigeBeispiele ? mitBeispielen(inhalt.termine) : inhalt.termine);
   const f = fotoTeile(inhalt.bilder);
-  const setze = (html: string) => ({ element: (el: Element) => { el.setInnerContent(html, { html: true }); } });
   const fertig = new HTMLRewriter()
     .on("#akzent", setze(t.akzent))
     .on("#held", setze(t.held))
     .on("#danach", setze(t.danach))
     .on("#leiste", setze(t.leiste))
-    .on("#termindaten", setze(t.daten))
     .on("#kugel", { element: (el) => { el.setAttribute("data-kacheln", f.kacheln); } })
     .on("#fotoliste", setze(f.liste))
     .on("#fotosgross", setze(f.gross))
     .transform(seite);
   fertig.headers.delete("ETag");
   return fertig;
+}
+
+const setze = (html: string) => ({ element: (el: Element) => { el.setInnerContent(html, { html: true }); } });
+
+/** Eigene Seite je kommendem Termin. Vorbei, gelöscht oder unbekannt: zur Startseite, dort steht immer die nächste Party. */
+async function eventseite(request: Request, env: Env, ctx: ExecutionContext, pfad: string): Promise<Response> {
+  const zu = (ziel: string, status = 302) => Response.redirect(new URL(ziel, request.url).href, status);
+  const { termine } = await ladeInhalt(env, await schnelleZeile(request, env, ctx));
+  let kommend = mitAdressen(termine);
+  let t = findeTermin(kommend, pfad);
+  if (!t && env.BEISPIELE) t = findeTermin((kommend = mitAdressen(mitBeispielen(termine))), pfad);
+  if (!t) return zu("/");
+  if (t.seite !== pfad) return zu(t.seite);
+
+  const seite = await env.ASSETS.fetch(new URL("/event", request.url));
+  if (!seite.ok) return zu("/");
+  const e = eventTeile(t, kommend);
+  const adresse = `https://labelthirtyone.com${t.seite}`;
+  const wert = (name: string, inhalt: string) => ({ element: (el: Element) => { el.setAttribute(name, inhalt); } });
+  const fertig = new HTMLRewriter()
+    .on("title", { element: (el) => { el.setInnerContent(e.titel); } })
+    .on('meta[name="description"], meta[property="og:description"]', wert("content", e.beschreibung))
+    .on('meta[property="og:title"]', wert("content", e.titel))
+    .on('meta[property="og:url"]', wert("content", adresse))
+    .on('link[rel="canonical"]', wert("href", adresse))
+    .on("#akzent", setze(e.akzent))
+    .on("#eventdaten", setze(e.daten))
+    .on("#kopf", setze(e.kopf))
+    .on("#einzelheiten", setze(e.infos))
+    .on("#weitere", setze(e.weitere))
+    .transform(seite);
+  fertig.headers.delete("ETag");
+  return fertig;
+}
+
+async function sitemap(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const { termine } = await ladeInhalt(env, await schnelleZeile(request, env, ctx));
+  const orte = ["/", ...mitAdressen(termine).map((t) => t.seite)].map((s) => `  <url><loc>https://labelthirtyone.com${s}</loc></url>`);
+  return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${orte.join("\n")}\n</urlset>\n`, {
+    headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" },
+  });
 }
 
 /** Löscht die Cookies von Google Analytics, die Zaraz gesetzt hat. JavaScript kommt an sie nicht heran (HttpOnly). */

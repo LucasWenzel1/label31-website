@@ -17,7 +17,7 @@ const gewaehlt = () => {
   if (/(?:^|; )zaraz-consent=/.test(document.cookie)) return true;
   try { return vorschau && sessionStorage.getItem("banner") === "gewählt"; } catch { return false; }
 };
-let pflicht = false; // Startseite: erst wählen, dann weiter. Impressum und Datenschutz bleiben frei lesbar.
+let pflicht = false; // Startseite und Eventseiten: erst wählen, dann weiter. Impressum und Datenschutz bleiben frei lesbar.
 
 const zeige = () => { if (!banner.open) banner.showModal(); };
 banner.addEventListener("click", (e) => {
@@ -61,7 +61,7 @@ async function raeumeAuf() {
 }
 
 function frage() {
-  if (location.pathname !== "/" || gewaehlt()) return;
+  if (!/^\/(events\/.*)?$/.test(location.pathname) || gewaehlt()) return;
   pflicht = true;
   zeige();
 }
